@@ -1,0 +1,32 @@
+.textarea {
+  width: 100%;
+  min-height: calc(var(--touch) * 2);
+  padding: var(--space-3);
+  background: var(--steel-0);
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.textarea:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.textarea:focus {
+  border-color: var(--turmeric-700);
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.textarea::placeholder {
+  color: var(--steel-600);
+  opacity: 1;
+}
+.textarea:disabled {
+  background: var(--steel-100);
+  opacity: 0.7;
+}
+.invalid,
+.invalid:hover:not(:disabled) {
+  border-color: var(--chilli-600);
+}

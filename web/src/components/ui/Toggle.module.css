@@ -1,0 +1,81 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--touch);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.label {
+  font-weight: 600;
+}
+.hint {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  max-width: 62ch;
+}
+.switchWrap {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: var(--touch);
+}
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.track {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  background: var(--steel-200);
+  border: 1.5px solid var(--control-border);
+  border-radius: 999px;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+  pointer-events: none;
+}
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 23px;
+  height: 23px;
+  background: var(--steel-0);
+  border: 1.5px solid var(--control-border);
+  border-radius: 50%;
+  transition: transform var(--dur) var(--ease);
+}
+.input:checked + .track {
+  background: var(--turmeric-400);
+  border-color: var(--turmeric-700);
+}
+.input:checked + .track .thumb {
+  transform: translateX(24px);
+  border-color: var(--turmeric-700);
+}
+.input:focus-visible + .track {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.disabled .track {
+  opacity: 0.55;
+}
+.disabled .input,
+.disabled .text {
+  cursor: not-allowed;
+}

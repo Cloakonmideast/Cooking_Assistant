@@ -1,0 +1,176 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "dictate"
+    "content";
+  gap: var(--space-6);
+  max-width: 1080px;
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      "head dictate"
+      "content dictate";
+    column-gap: var(--space-7);
+    align-items: start;
+  }
+}
+.head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+.titleRow > :first-child {
+  flex: 1 1 280px;
+}
+.servings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.servingsLabel {
+  font-weight: 600;
+}
+.dictate {
+  grid-area: dictate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--steel-0);
+  border-radius: var(--radius-panel);
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .dictate {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+.cmdForm {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.cmdForm > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.micRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.micBtn[aria-pressed="true"] {
+  background: var(--turmeric-100);
+  border-color: var(--turmeric-700);
+  color: var(--turmeric-700);
+}
+.heard {
+  color: var(--text-2);
+  font-style: italic;
+}
+.reply {
+  padding: var(--space-3);
+  background: var(--steel-50);
+  border-radius: var(--radius-control);
+  white-space: pre-wrap;
+  min-height: 3rem;
+}
+.replyEmpty {
+  color: var(--text-2);
+}
+.hints {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.content {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.listWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+}
+.item:first-child {
+  border-top: 1px solid var(--border);
+}
+.num {
+  flex: none;
+  width: 2rem;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.itemText {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+.editForm {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.editForm > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.addForm {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding-top: var(--space-2);
+}
+.addForm > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.emptyList {
+  color: var(--text-2);
+  padding: var(--space-2) 0;
+}
+.listNote {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}

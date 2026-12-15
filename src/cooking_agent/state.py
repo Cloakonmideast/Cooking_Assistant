@@ -58,6 +58,12 @@ class Awaiting(str, enum.Enum):
     NEXT_STEP = "next_step"  # "Are you ready for the next step?"
     # "Kaju Curry is built around cashews ... I'd go with almonds. Shall I, or keep the cashews?"
     DISH_CHOICE = "keep_or_change_the_main_ingredient"
+    # Asked by the web app's prep flow and recipe builder (never by the CLI):
+    READ_INGREDIENTS = "read_the_ingredients"  # "Shall I read the ingredients?"
+    INGREDIENT_CHECK = "ingredient_check"  # "Anything you don't have, or want changed?"
+    PREP_QUESTION = "prep_question"  # "Is everything prepped and ready to cook, or shall I walk you through the prep?"
+    NEXT_PREP = "next_prep"  # "Ready for the next prep job?"
+    DRAFT_SAVE = "save_the_dictated_recipe"  # "Save Mum's Dal with 5 ingredients and 4 steps?"
 
 
 @dataclass

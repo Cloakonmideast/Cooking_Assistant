@@ -1,0 +1,28 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.neutral {
+  background: var(--steel-100);
+  color: var(--ink);
+}
+.turmeric {
+  background: var(--turmeric-100);
+  color: var(--turmeric-700);
+}
+.chilli {
+  background: var(--chilli-100);
+  color: var(--chilli-600);
+}
+.cardamom {
+  background: var(--cardamom-100);
+  color: var(--cardamom-700);
+}

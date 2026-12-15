@@ -1,0 +1,36 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.group h3 {
+  color: var(--cumin-700);
+}
+.servings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.servingsLabel {
+  font-weight: 600;
+}
+.servingsHint {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.servingsRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.active {
+  background: var(--turmeric-100);
+  border-radius: var(--radius-control);
+  padding: var(--space-3);
+}

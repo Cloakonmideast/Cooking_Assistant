@@ -1,0 +1,26 @@
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--steel-100) 0%, var(--steel-200) 50%, var(--steel-100) 100%);
+  background-size: 200% 100%;
+  animation: sweep 1.6s ease-in-out infinite;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+@keyframes sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--steel-100);
+  }
+}

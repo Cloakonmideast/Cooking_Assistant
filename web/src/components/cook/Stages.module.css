@@ -1,0 +1,188 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.source {
+  color: var(--cumin-700);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.question {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--steel-100);
+  max-width: 52ch;
+}
+.heading {
+  font-size: var(--text-lg);
+}
+.subheading {
+  font-size: var(--text-md);
+}
+.quiet {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* ---- the one big thing: current step or prep job */
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.nowLabel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.activeBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--turmeric-400);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stepText,
+.bigText {
+  max-width: 28ch;
+  font-size: var(--text-step);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.bigText {
+  font-size: var(--text-2xl);
+  max-width: 24ch;
+}
+.changeNote {
+  max-width: 44ch;
+  color: var(--cumin-700);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-md);
+}
+
+/* ---- prep list */
+.prepList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.plain {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.prepItem {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.prepItem[data-current] {
+  background: var(--turmeric-100);
+  border-bottom-color: transparent;
+}
+
+/* ---- done */
+.doneCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 640px;
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--steel-0);
+}
+.doneTitle {
+  font-size: var(--text-2xl);
+}
+.saveOffer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.changeList {
+  padding-left: var(--space-5);
+}
+
+/* ---- bottom bars of controls */
+.bar {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+.bar > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.bar .grow {
+  flex: 1.4 1 0;
+}
+.cookBar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+.cookBar > button {
+  min-width: 0;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+@media (max-width: 479px) {
+  .bar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 479px) {
+  .hideNarrow {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .bar,
+  .cookBar {
+    padding-left: var(--space-4);
+    padding-right: calc(var(--space-4) + var(--side) + var(--column-gap));
+  }
+}
+
+@media (min-width: 900px) {
+  .bar,
+  .cookBar {
+    padding-left: var(--space-6);
+    padding-right: calc(var(--space-6) + var(--side) + var(--column-gap));
+  }
+}

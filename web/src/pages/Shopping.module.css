@@ -1,0 +1,85 @@
+.page {
+  max-width: 760px;
+}
+.addForm {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.addForm > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.progress {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.groupTitle {
+  font-size: var(--text-md);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+.item:first-child {
+  border-top: 1px solid var(--border);
+}
+.check {
+  flex: 1;
+  min-width: 0;
+}
+.item[data-checked="true"] .check label span {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.edited {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.editForm {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-1) 0;
+  min-width: 0;
+}
+.editForm > :first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.note {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  max-width: 62ch;
+}

@@ -23,14 +23,19 @@ dependencies = [
 [project.optional-dependencies]
 offline = ["vosk==0.3.45", "pyttsx3==2.99"]
 dev = ["pytest==9.2.0", "pytest-asyncio==1.4.1.post1"]
+web = ["fastapi==0.168.1", "uvicorn==0.57.0", "pwdlib[argon2]==0.4.2", "python-multipart==0.0.34", "httpx==0.28.1", "Pillow==12.3.0"]
 
 [project.scripts]
 cooking-agent = "cooking_agent.cli:main"
+cooking-web = "cooking_web.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+cooking_web = ["migrations/*.sql"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "tests_web"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

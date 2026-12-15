@@ -1,0 +1,274 @@
+/* The katori: a round spice cup. Turmeric drains clockwise; steel when paused; chilli when done. */
+
+.cup {
+  --cup: 144px;
+  --time-size: var(--text-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: 100%;
+}
+.sm {
+  --cup: 96px;
+  --time-size: var(--text-base);
+}
+.md {
+  --cup: 144px;
+  --time-size: var(--text-lg);
+}
+.lg {
+  --cup: 208px;
+  --time-size: var(--text-xl);
+}
+
+@media (max-width: 599px) {
+  .md {
+    --cup: 112px;
+  }
+  .lg {
+    --cup: 160px;
+  }
+  .controls {
+    gap: var(--space-1);
+  }
+  .dock {
+    gap: var(--space-4);
+  }
+}
+
+.disc {
+  position: relative;
+  width: var(--cup);
+  height: var(--cup);
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rim {
+  fill: var(--steel-0);
+  stroke: var(--steel-600);
+  stroke-width: 1.5;
+}
+.track {
+  fill: none;
+  stroke: var(--steel-100);
+  stroke-width: 14;
+}
+.fill {
+  fill: none;
+  stroke: var(--turmeric-400);
+  stroke-width: 14;
+  transition: stroke-dashoffset 250ms linear, stroke-dasharray 250ms linear;
+}
+.mouth {
+  fill: var(--steel-0);
+  stroke: var(--steel-200);
+  stroke-width: 1;
+}
+.ring_paused .fill {
+  stroke: var(--steel-400);
+}
+.ring_fired .fill {
+  stroke: var(--chilli-600);
+}
+.ring_fired .track {
+  stroke: var(--chilli-100);
+}
+.fired .disc {
+  animation: pulse 1.4s var(--ease) infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+  .fired .disc {
+    animation: none;
+  }
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.time {
+  font-size: var(--time-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.long {
+  font-size: calc(var(--time-size) * 0.78);
+}
+.fired .time {
+  color: var(--chilli-600);
+}
+.pauseGlyph {
+  color: var(--steel-600);
+  flex: none;
+  width: clamp(12px, calc(var(--cup) * 0.115), 18px);
+  height: clamp(12px, calc(var(--cup) * 0.115), 18px);
+}
+
+.paused .center {
+  gap: 4px;
+  padding-top: 3px;
+}
+
+@media (max-width: 599px) {
+  .md {
+    --time-size: var(--text-md);
+  }
+}
+
+.name {
+  max-width: max(var(--cup), 152px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: var(--text-base);
+  text-align: center;
+}
+.sm .name {
+  font-size: var(--text-sm);
+}
+.missed {
+  max-width: max(var(--cup), 152px);
+  color: var(--chilli-600);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-2);
+}
+.plusOne {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cup .doneBtn {
+  background: var(--chilli-600);
+  color: var(--steel-0);
+  min-width: calc(var(--cup) * 0.8);
+}
+.cup .doneBtn:hover:not(:disabled) {
+  background: #9a2815;
+}
+.cup .doneBtn:active:not(:disabled) {
+  background: #861f0e;
+}
+
+/* ---- dock */
+.dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5) var(--space-5);
+  list-style: none;
+  padding: var(--space-4) 0;
+}
+.dockItem {
+  display: flex;
+}
+
+/* ---- mini strip */
+.miniList {
+  display: flex;
+  gap: var(--space-2);
+  list-style: none;
+}
+.miniList_stack {
+  flex-direction: column;
+}
+.miniList_inline {
+  flex-direction: row;
+  align-items: center;
+}
+.mini {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  width: 100%;
+  text-align: left;
+}
+.mini_inline {
+  width: auto;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+}
+a.mini:hover,
+button.mini:hover {
+  background: var(--steel-200);
+  color: var(--ink);
+}
+.miniRing {
+  position: static;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+.miniName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.miniTime {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mini_fired .miniTime {
+  color: var(--chilli-600);
+}
+.mini_fired .miniRing {
+  animation: pulse 1.4s var(--ease) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini_fired .miniRing {
+    animation: none;
+  }
+}
+.miniMore {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
