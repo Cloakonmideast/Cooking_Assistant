@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T20:49:03.195Z",
+  "title": "Design System: Cooking Assistant",
+  "extensions": {
+    "colorMeta": {
+      "steel-0": {
+        "role": "neutral",
+        "displayName": "Polished Steel",
+        "canonical": "oklch(98.8% 0.001 106)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#222221",
+          "#3a3a3a",
+          "#555554",
+          "#717171",
+          "#9e9e9d",
+          "#c4c4c3",
+          "#eeeeed"
+        ]
+      },
+      "steel-50": {
+        "role": "neutral",
+        "displayName": "Brushed Counter Grey",
+        "canonical": "oklch(96.0% 0.003 128)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#212220",
+          "#3a3b39",
+          "#555554",
+          "#717270",
+          "#9e9f9d",
+          "#c3c4c2",
+          "#eeefed"
+        ]
+      },
+      "steel-100": {
+        "role": "neutral",
+        "displayName": "Rail Steel",
+        "canonical": "oklch(92.3% 0.005 135)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#212220",
+          "#393b39",
+          "#545653",
+          "#70726f",
+          "#9d9f9c",
+          "#c3c5c2",
+          "#edefec"
+        ]
+      },
+      "steel-200": {
+        "role": "neutral",
+        "displayName": "Seam Grey",
+        "canonical": "oklch(85.6% 0.007 146)",
+        "tonalRamp": [
+          "#090c09",
+          "#202320",
+          "#383b38",
+          "#535653",
+          "#6f736f",
+          "#9ca09c",
+          "#c1c5c1",
+          "#ecf0ec"
+        ]
+      },
+      "steel-400": {
+        "role": "neutral",
+        "displayName": "Dull Tin",
+        "canonical": "oklch(66.6% 0.010 161)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1e2320",
+          "#363c39",
+          "#515753",
+          "#6d7370",
+          "#99a09c",
+          "#bfc6c2",
+          "#e9f1ec"
+        ]
+      },
+      "steel-600": {
+        "role": "neutral",
+        "displayName": "Graphite Steel",
+        "canonical": "oklch(48.4% 0.012 164)",
+        "tonalRamp": [
+          "#070d0a",
+          "#1d2320",
+          "#353d39",
+          "#505753",
+          "#6c7470",
+          "#98a19c",
+          "#bec7c2",
+          "#e8f1ec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "oklch(24.5% 0.010 173)",
+        "tonalRamp": [
+          "#070c0b",
+          "#1d2321",
+          "#363c3a",
+          "#505755",
+          "#6c7371",
+          "#99a09e",
+          "#bec6c3",
+          "#e8f1ee"
+        ]
+      },
+      "turmeric-400": {
+        "role": "primary",
+        "displayName": "Turmeric Gold",
+        "canonical": "oklch(81.1% 0.154 84)",
+        "tonalRamp": [
+          "#110a00",
+          "#2d1f02",
+          "#4c3703",
+          "#6c500e",
+          "#8f6b12",
+          "#c89502",
+          "#f3ba34",
+          "#feeccb"
+        ]
+      },
+      "turmeric-100": {
+        "role": "primary",
+        "displayName": "Turmeric Dust",
+        "canonical": "oklch(95.2% 0.054 92)",
+        "tonalRamp": [
+          "#100b00",
+          "#2a2101",
+          "#443a16",
+          "#605531",
+          "#7d714d",
+          "#aa9e78",
+          "#d0c49d",
+          "#fbeec6"
+        ]
+      },
+      "turmeric-700": {
+        "role": "primary",
+        "displayName": "Burnt Turmeric",
+        "canonical": "oklch(46.4% 0.099 73)",
+        "tonalRamp": [
+          "#130900",
+          "#301d01",
+          "#513301",
+          "#744c09",
+          "#946826",
+          "#c49555",
+          "#ebba7a",
+          "#ffebd3"
+        ]
+      },
+      "turmeric-500": {
+        "role": "primary",
+        "displayName": "Focus Amber",
+        "canonical": "oklch(57.6% 0.120 77)",
+        "tonalRamp": [
+          "#130900",
+          "#2f1e01",
+          "#4f3501",
+          "#714e09",
+          "#95680a",
+          "#c8943c",
+          "#f0ba64",
+          "#feecd1"
+        ]
+      },
+      "chilli-600": {
+        "role": "secondary",
+        "displayName": "Dried Chilli",
+        "canonical": "oklch(51.0% 0.171 32)",
+        "tonalRamp": [
+          "#1e0100",
+          "#450500",
+          "#6e1204",
+          "#9e1802",
+          "#c13e29",
+          "#f66f57",
+          "#fcad9e",
+          "#fee9e5"
+        ]
+      },
+      "chilli-100": {
+        "role": "secondary",
+        "displayName": "Chilli Blush",
+        "canonical": "oklch(93.1% 0.029 34)",
+        "tonalRamp": [
+          "#150704",
+          "#2e1d19",
+          "#483531",
+          "#64504b",
+          "#826c67",
+          "#b09893",
+          "#d6beb8",
+          "#ffe9e4"
+        ]
+      },
+      "cardamom-700": {
+        "role": "tertiary",
+        "displayName": "Cardamom Pod",
+        "canonical": "oklch(48.1% 0.103 138)",
+        "tonalRamp": [
+          "#020f00",
+          "#0b2900",
+          "#1b4604",
+          "#376225",
+          "#538042",
+          "#7fae6e",
+          "#a4d492",
+          "#d0febf"
+        ]
+      },
+      "cardamom-100": {
+        "role": "tertiary",
+        "displayName": "Cardamom Mist",
+        "canonical": "oklch(93.5% 0.029 131)",
+        "tonalRamp": [
+          "#070e03",
+          "#1d2516",
+          "#353e2e",
+          "#505948",
+          "#6c7564",
+          "#98a290",
+          "#bec8b5",
+          "#e8f3df"
+        ]
+      },
+      "cumin-700": {
+        "role": "neutral",
+        "displayName": "Cumin Brown",
+        "canonical": "oklch(44.1% 0.056 58)",
+        "tonalRamp": [
+          "#160700",
+          "#351a02",
+          "#50331b",
+          "#6d4e36",
+          "#8b6a51",
+          "#b9967c",
+          "#e0bca1",
+          "#feeadc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "step": {
+        "displayName": "Step",
+        "purpose": "The current cooking step; the only fluid size; capped at 28ch."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Recipe title and done-card title."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (h1) and the largest timer time."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings (h2), stepper value, medium cup time."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "h3, list titles, large button labels, brand name."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text; weight 600 for field labels and buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, hints, counts, tab labels, metadata. Never uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 2px 6px rgb(28 34 32 / 0.08), 0 8px 24px rgb(28 34 32 / 0.08)",
+        "purpose": "Dialogs and toasts only: things that float above the page."
+      },
+      {
+        "name": "scrim",
+        "value": "rgb(28 34 32 / 0.45)",
+        "purpose": "Dialog backdrop."
+      },
+      {
+        "name": "selected-underline",
+        "value": "inset 0 -3px 0 #f0b72f",
+        "purpose": "Selected tab and current stage marker."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing for state changes."
+      },
+      {
+        "name": "dur-fast",
+        "value": "150ms",
+        "purpose": "Hover, press and colour transitions."
+      },
+      {
+        "name": "dur",
+        "value": "200ms",
+        "purpose": "Dialog and toast rise, toggle slide."
+      },
+      {
+        "name": "ring-drain",
+        "value": "250ms linear",
+        "purpose": "Katori arc updates as time passes."
+      },
+      {
+        "name": "fired-pulse",
+        "value": "1.4s ease scale 1 to 1.05, infinite",
+        "purpose": "Fired timer cup; disabled under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "479px"
+      },
+      {
+        "name": "compact",
+        "value": "599px"
+      },
+      {
+        "name": "shell",
+        "value": "900px"
+      },
+      {
+        "name": "two-column",
+        "value": "1100px"
+      },
+      {
+        "name": "wide-side",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one active action on a view: Turmeric Gold, ink text, 48px tall (64px at large).",
+      "html": "<button class=\"ds-btn-primary\">Start cooking <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid transparent;border-radius:10px;font:600 1rem/1.2 \"Atkinson Hyperlegible Next\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),transform 150ms cubic-bezier(0.22,1,0.36,1);background:var(--turmeric-400, #f0b72f);color:var(--ink, #1c2220);} .ds-btn-primary:hover{background:#e5a91b;} .ds-btn-primary:active{background:#d99d12;transform:translateY(1px);} .ds-btn-primary:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Primary Button, Large",
+      "kind": "button",
+      "refersTo": "button-primary-lg",
+      "description": "Cooking-bar size: 64px tall, used for Start cooking, Next and Finish.",
+      "html": "<button class=\"ds-btn-lg\">Next <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-lg{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid transparent;border-radius:10px;font:600 1rem/1.2 \"Atkinson Hyperlegible Next\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),transform 150ms cubic-bezier(0.22,1,0.36,1);min-height:64px;padding:0 24px;font-size:1.125rem;background:var(--turmeric-400, #f0b72f);color:var(--ink, #1c2220);} .ds-btn-lg:hover{background:#e5a91b;} .ds-btn-lg:active{background:#d99d12;transform:translateY(1px);} .ds-btn-lg:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button: Polished Steel with a 1.5px graphite-steel border.",
+      "html": "<button class=\"ds-btn-secondary\">Save as my recipe</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid transparent;border-radius:10px;font:600 1rem/1.2 \"Atkinson Hyperlegible Next\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),transform 150ms cubic-bezier(0.22,1,0.36,1);background:var(--steel-0, #fbfbfa);color:var(--ink, #1c2220);border-color:var(--control-border, #59615d);} .ds-btn-secondary:hover{background:var(--steel-100, #e4e6e3);} .ds-btn-secondary:active{background:var(--steel-200, #cdd1cd);transform:translateY(1px);} .ds-btn-secondary:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions: steel face, chilli text and border, chilli blush on hover.",
+      "html": "<button class=\"ds-btn-danger\">Delete recipe</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:1.5px solid transparent;border-radius:10px;font:600 1rem/1.2 \"Atkinson Hyperlegible Next\",system-ui,sans-serif;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),transform 150ms cubic-bezier(0.22,1,0.36,1);background:var(--steel-0, #fbfbfa);color:var(--chilli-600, #b3301c);border-color:var(--chilli-600, #b3301c);} .ds-btn-danger:hover{background:var(--chilli-100, #fbe2dc);} .ds-btn-danger:active{background:#f5cfc6;transform:translateY(1px);} .ds-btn-danger:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48px field on Polished Steel with a 1.5px graphite-steel border; focus adds a Burnt Turmeric border and a thick amber ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Search recipes</span><span class=\"ds-input-wrap\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input\" placeholder=\"Dal, pulao, kheer\"/></span><span class=\"ds-field-hint\">Searches titles and ingredients.</span></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:8px;font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;color:var(--ink, #1c2220);} .ds-field-label{font-weight:600;} .ds-field-hint{font-size:0.875rem;color:var(--text-2, #59615d);} .ds-input-wrap{display:flex;align-items:center;gap:8px;min-height:48px;padding-left:12px;background:var(--steel-0, #fbfbfa);border:1.5px solid var(--control-border, #59615d);border-radius:10px;color:var(--text-2, #59615d);transition:border-color 150ms cubic-bezier(0.22,1,0.36,1);} .ds-input-wrap:hover{border-color:var(--ink, #1c2220);} .ds-input-wrap:focus-within{border-color:var(--turmeric-700, #7a4f00);outline:3px solid var(--focus, #a06e00);outline-offset:1px;} .ds-input{flex:1;min-width:0;min-height:45px;padding:0 12px 0 0;border:0;background:transparent;outline:none;font:inherit;color:var(--ink, #1c2220);} .ds-input::placeholder{color:var(--steel-600, #59615d);opacity:1;}"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip-turmeric",
+      "description": "Status pills: neutral, turmeric, chilli, cardamom. 28px tall, label type, never interactive.",
+      "html": "<span class=\"ds-chips\"><span class=\"ds-chip ds-chip-neutral\">Serves 4</span><span class=\"ds-chip ds-chip-turmeric\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>12 min</span><span class=\"ds-chip ds-chip-chilli\">Contains nuts</span><span class=\"ds-chip ds-chip-cardamom\">Have it</span></span>",
+      "css": ".ds-chips{display:inline-flex;flex-wrap:wrap;gap:8px;} .ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border-radius:999px;font:600 0.875rem/1.2 \"Atkinson Hyperlegible Next\",system-ui,sans-serif;white-space:nowrap;} .ds-chip-neutral{background:var(--steel-100, #e4e6e3);color:var(--ink, #1c2220);} .ds-chip-turmeric{background:var(--turmeric-100, #fcefc7);color:var(--turmeric-700, #7a4f00);} .ds-chip-chilli{background:var(--chilli-100, #fbe2dc);color:var(--chilli-600, #b3301c);} .ds-chip-cardamom{background:var(--cardamom-100, #e3eeda);color:var(--cardamom-700, #3f6b2e);}"
+    },
+    {
+      "name": "Danger Banner",
+      "kind": "card",
+      "refersTo": "banner-danger",
+      "description": "Food-safety and allergy warning: Chilli Blush ground, chilli icon and title, 12px radius. Never dismissible, no side stripe.",
+      "html": "<div class=\"ds-banner\" role=\"alert\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z\"/><path d=\"M12 8v4\"/><path d=\"M12 16h.01\"/></svg><div class=\"ds-banner-text\"><p class=\"ds-banner-title\">Contains peanuts</p><p>This recipe uses peanut oil. Your profile lists a nut allergy.</p></div></div>",
+      "css": ".ds-banner{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:12px;background:var(--chilli-100, #fbe2dc);color:var(--ink, #1c2220);font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;} .ds-banner svg{flex:none;margin-top:1px;color:var(--chilli-600, #b3301c);} .ds-banner-text{display:flex;flex-direction:column;gap:4px;max-width:68ch;} .ds-banner-text p{margin:0;} .ds-banner-title{font-weight:700;color:var(--chilli-600, #b3301c);}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-link-active",
+      "description": "Wide-screen left rail: Rail Steel, 48px links; the active link is Turmeric Dust with a Burnt Turmeric icon.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-link\" data-active href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Cook</a><a class=\"ds-rail-link\" href=\"#\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/></svg>Recipes</a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:4px;width:264px;padding:12px;background:var(--steel-100, #e4e6e3);font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;} .ds-rail-link{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:10px;color:var(--ink, #1c2220);font-weight:600;text-decoration:none;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1);} .ds-rail-link:hover{background:var(--steel-200, #cdd1cd);} .ds-rail-link[data-active]{background:var(--turmeric-100, #fcefc7);} .ds-rail-link[data-active] svg{color:var(--turmeric-700, #7a4f00);} .ds-rail-link:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "In-page tabs: a Rail Steel list of 48px tabs; the selected tab lifts to Polished Steel with a 3px turmeric inset underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Method</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Ingredients</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Changes</button></div>",
+      "css": ".ds-tabs{display:flex;gap:4px;padding:4px;background:var(--steel-100, #e4e6e3);border-radius:10px;font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;} .ds-tab{flex:1;min-height:48px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--text-2, #59615d);font:600 1rem/1.2 inherit;cursor:pointer;transition:background-color 150ms cubic-bezier(0.22,1,0.36,1),color 150ms cubic-bezier(0.22,1,0.36,1);} .ds-tab:hover{background:var(--steel-200, #cdd1cd);color:var(--ink, #1c2220);} .ds-tab[aria-selected=\"true\"]{background:var(--steel-0, #fbfbfa);color:var(--ink, #1c2220);box-shadow:inset 0 -3px 0 var(--turmeric-400, #f0b72f);} .ds-tab:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    },
+    {
+      "name": "Katori Timer",
+      "kind": "custom",
+      "refersTo": "katori-md",
+      "description": "The signature: a round steel spice cup whose turmeric arc drains clockwise; time in tabular figures at the centre, name below.",
+      "html": "<div class=\"ds-katori\"><div class=\"ds-katori-disc\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"48\" class=\"ds-katori-rim\"/><circle cx=\"50\" cy=\"50\" r=\"38\" class=\"ds-katori-track\"/><circle cx=\"50\" cy=\"50\" r=\"38\" class=\"ds-katori-fill\" pathLength=\"1\" stroke-dasharray=\"0.62 1\" stroke-dashoffset=\"-0.38\" transform=\"rotate(-90 50 50)\"/><circle cx=\"50\" cy=\"50\" r=\"29\" class=\"ds-katori-mouth\"/></svg><div class=\"ds-katori-center\"><span class=\"ds-katori-time\">4:12</span></div></div><span class=\"ds-katori-name\">Dal</span></div>",
+      "css": ".ds-katori{display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;color:var(--ink, #1c2220);} .ds-katori-disc{position:relative;width:144px;height:144px;} .ds-katori-disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;} .ds-katori-rim{fill:var(--steel-0, #fbfbfa);stroke:var(--steel-600, #59615d);stroke-width:1.5;} .ds-katori-track{fill:none;stroke:var(--steel-100, #e4e6e3);stroke-width:14;} .ds-katori-fill{fill:none;stroke:var(--turmeric-400, #f0b72f);stroke-width:14;} .ds-katori-mouth{fill:var(--steel-0, #fbfbfa);stroke:var(--steel-200, #cdd1cd);stroke-width:1;} .ds-katori-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;} .ds-katori-time{font-size:1.375rem;font-weight:700;line-height:1;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;} .ds-katori-name{font-weight:600;max-width:152px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
+    },
+    {
+      "name": "Katori Timer, Fired",
+      "kind": "custom",
+      "refersTo": "button-done",
+      "description": "Expiry: chilli arc and time, a gentle pulse (off under reduced motion), and the solid chilli Done button.",
+      "html": "<div class=\"ds-katori ds-katori-fired\"><div class=\"ds-katori-disc\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"48\" class=\"ds-katori-rim\"/><circle cx=\"50\" cy=\"50\" r=\"38\" class=\"ds-katori-track\"/><circle cx=\"50\" cy=\"50\" r=\"38\" class=\"ds-katori-fill\" pathLength=\"1\" stroke-dasharray=\"1 1\" stroke-dashoffset=\"0\" transform=\"rotate(-90 50 50)\"/><circle cx=\"50\" cy=\"50\" r=\"29\" class=\"ds-katori-mouth\"/></svg><div class=\"ds-katori-center\"><span class=\"ds-katori-time\">0:00</span></div></div><span class=\"ds-katori-name\">Rice</span><button class=\"ds-katori-done\">Done</button></div>",
+      "css": ".ds-katori{display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;font-family:\"Atkinson Hyperlegible Next\",system-ui,sans-serif;color:var(--ink, #1c2220);} .ds-katori-disc{position:relative;width:144px;height:144px;} .ds-katori-disc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;} .ds-katori-rim{fill:var(--steel-0, #fbfbfa);stroke:var(--steel-600, #59615d);stroke-width:1.5;} .ds-katori-track{fill:none;stroke:var(--chilli-100, #fbe2dc);stroke-width:14;} .ds-katori-fill{fill:none;stroke:var(--chilli-600, #b3301c);stroke-width:14;} .ds-katori-mouth{fill:var(--steel-0, #fbfbfa);stroke:var(--steel-200, #cdd1cd);stroke-width:1;} .ds-katori-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;} .ds-katori-time{font-size:1.375rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--chilli-600, #b3301c);} .ds-katori-name{font-weight:600;} .ds-katori-fired .ds-katori-disc{animation:ds-pulse 1.4s cubic-bezier(0.22,1,0.36,1) infinite;} @keyframes ds-pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}} @media (prefers-reduced-motion:reduce){.ds-katori-fired .ds-katori-disc{animation:none;}} .ds-katori-done{min-height:48px;min-width:115px;padding:0 16px;border:1.5px solid transparent;border-radius:10px;background:var(--chilli-600, #b3301c);color:var(--steel-0, #fbfbfa);font:600 1rem/1.2 inherit;cursor:pointer;} .ds-katori-done:hover{background:#9a2815;} .ds-katori-done:active{background:#861f0e;} .ds-katori-done:focus-visible{outline: 3px solid var(--focus, #a06e00); outline-offset: 3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Masala Dabba",
+    "overview": "The interface is a spice tin on a kitchen counter: a round steel box of small steel cups, where the spices are the only colour. Surfaces are cool, brushed-steel greys with graphite ink. Each spice colour appears only where it has a job, so a glance from across the kitchen tells the cook what is current, what is late, what is done and what is unsafe. It is a working instrument for wet hands and arm's-length reading, not a recipe blog: the current step and the running timers own the screen.\n\nThe system is operate-mode. Layouts and controls are standard and familiar; the world supplies only type, palette, density and one signature move. That signature is the katori: every timer is a round steel cup whose turmeric fill drains clockwise, turning chilli when it fires. The same cup appears on the cook screen, the home screen and the rail, so a timer looks the same wherever it shows.\n\nLight theme only. Contrast wins over atmosphere: text is graphite on steel, controls carry a 1.5px graphite-steel border, and the focus ring is a thick amber outline that stays visible on every steel layer. Motion is brief and only describes state change.",
+    "keyCharacteristics": [
+      "Cool brushed-steel ground with steel-tinted panels and graphite ink; spices are the only chroma.",
+      "Turmeric marks the one active or actionable thing; chilli is expiry, conflicts and destructive; cardamom is done; cumin is quiet labels.",
+      "One sturdy humanist grotesk (Atkinson Hyperlegible Next) with tabular figures for every time, count and quantity.",
+      "Touch targets of 48px minimum everywhere, 64px for the primary cooking controls.",
+      "Flat and tonal: depth comes from stacking steel layers; shadows exist only on things that float.",
+      "The katori timer cup is the signature and the only decorative form in the system."
+    ],
+    "rules": [
+      {
+        "name": "The One Turmeric Rule",
+        "body": "Turmeric marks the one active or actionable thing on a screen: the current step, the leading timer, the primary action, the selected item, the focus ring. If two things on a screen are turmeric-filled and neither is the current one, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Spice-Has-A-Job Rule",
+        "body": "Chilli means expiry, conflict or destructive. Cardamom means done. Cumin means quiet label. Never use a spice as decoration, and never use chilli for anything merely emphasised.",
+        "section": "colors"
+      },
+      {
+        "name": "The Steel-Is-Silent Rule",
+        "body": "Steel carries structure and secondary information. It never carries meaning on its own: state is always paired with an icon or word, not colour alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "One typeface for the whole product. Weight and size make hierarchy; a second family is a defect.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every time, quantity, count, step number and percentage uses tabular figures (`font-variant-numeric: tabular-nums`), so digits never jitter as they tick.",
+        "section": "typography"
+      },
+      {
+        "name": "The From-Across-The-Kitchen Rule",
+        "body": "The current step is the largest text on the cook screen by a clear margin and always reads at 2-3 metres. Nothing competes with it in size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Ramp Rule",
+        "body": "Sizes are fixed rem steps (0.875 / 1 / 1.125 / 1.375 / 1.75 / 2.25). Only the cooking step is fluid.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hands-Are-Wet Rule",
+        "body": "Every control is at least 48px in both dimensions; the primary cooking controls (Back, Repeat, Next, Start cooking, Finish, Done on large timers) are 64px. Pills and chips that are read-only may be smaller.",
+        "section": "layout"
+      },
+      {
+        "name": "The Registered Layout Rule",
+        "body": "The positions of the title, the one big thing and the dock do not change between preview, prep and cooking.",
+        "section": "layout"
+      },
+      {
+        "name": "The Float-Only Rule",
+        "body": "A shadow means the element can move away from the page. Anything fixed to the page is flat.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Border-Or-Shadow Rule",
+        "body": "A surface uses a tonal step, a hairline, or a shadow. Never a border and a shadow together.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Two-Radii Rule",
+        "body": "Panels are 12px, controls are 10px. A new surface picks one of the two; it does not invent a third.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** let turmeric mark exactly one active thing per screen: the current step, the leading timer, the primary action or the selected item (Turmeric Gold #f0b72f fills, Burnt Turmeric #7a4f00 for text).",
+      "**Do** reserve chilli (#b3301c) for expiry, allergy and diet conflicts, errors and destructive actions, and always pair it with an icon or word.",
+      "**Do** use Graphite Steel (#59615d) for secondary text and control borders, and Cumin Brown (#6a4b33) for quiet labels.",
+      "**Do** set every time, quantity, count and step number in tabular figures.",
+      "**Do** keep touch targets at 48px or more, and 64px for the primary cooking controls.",
+      "**Do** use the same katori component for every timer, in the cook dock, on the home screen and in the rail.",
+      "**Do** keep panels flat (Polished Steel #fbfbfa on Brushed Counter Grey #f1f2f0) and put a shadow only on floating dialogs and toasts.",
+      "**Do** use two radii: 12px for panels, 10px for controls; full rounds only for cups, chips, pills and dots.",
+      "**Do** use a thick amber focus ring (3px, #a06e00, 3px offset) on every interactive element, and respect `prefers-reduced-motion`.",
+      "**Do** keep motion to state changes of 150-220ms with `cubic-bezier(0.22, 1, 0.36, 1)`; the only continuous motion is the timer drain, the fired-cup pulse, the thinking dot and loading indicators.",
+      "**Do** write controls as the action they perform (\"Start cooking\", \"Add to shopping list\") and errors as what happened plus what to do."
+    ],
+    "donts": [
+      "**Don't** put kicker or eyebrow labels above headings.",
+      "**Don't** use gradient text, glassmorphism or backdrop blur.",
+      "**Don't** mark a callout with a coloured left or side border; the icon and the ground colour carry the tone.",
+      "**Don't** build page structure from grids of same-size icon + heading + text cards.",
+      "**Don't** show hero metrics or oversized decorative numerals; the only big numbers are timer times and the current step.",
+      "**Don't** use emoji or unicode glyphs as icons; use lucide at 1.75 stroke.",
+      "**Don't** introduce a second typeface, a display serif, or a fluid type size other than the cooking step.",
+      "**Don't** use a border and a shadow on the same surface, or a shadow on anything that is fixed to the page.",
+      "**Don't** use a modal where inline works; dialogs are for the save-as-my-recipe review and destructive confirms.",
+      "**Don't** hide, soften or make dismissible a food-safety warning.",
+      "**Don't** use a spice colour as decoration, or turmeric for two competing things on one screen.",
+      "**Don't** choreograph page loads or animate layout; no entrance animations beyond the dialog and toast rise."
+    ]
+  }
+}

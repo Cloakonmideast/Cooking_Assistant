@@ -1,0 +1,71 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+}
+.icon {
+  flex: none;
+  margin-top: 1px;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.title {
+  font-weight: 700;
+}
+.body {
+  max-width: 68ch;
+}
+.action {
+  margin-top: var(--space-2);
+}
+.info {
+  background: var(--steel-100);
+  color: var(--ink);
+}
+.info .icon {
+  color: var(--steel-600);
+}
+.success {
+  background: var(--cardamom-100);
+  color: var(--ink);
+}
+.success .icon {
+  color: var(--cardamom-700);
+}
+.warning {
+  background: var(--turmeric-100);
+  color: var(--ink);
+}
+.warning .icon {
+  color: var(--turmeric-700);
+}
+.danger {
+  background: var(--chilli-100);
+  color: var(--ink);
+}
+.danger .icon,
+.danger .title {
+  color: var(--chilli-600);
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  margin: calc(var(--space-3) * -1) calc(var(--space-2) * -1) 0 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+}
+.close:hover {
+  background: rgb(28 34 32 / 0.08);
+}

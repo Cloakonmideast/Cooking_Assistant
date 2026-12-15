@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light;
+
+  /* Ground and steel */
+  --steel-0: #fbfbfa;
+  --steel-50: #f1f2f0;
+  --steel-100: #e4e6e3;
+  --steel-200: #cdd1cd;
+  --steel-400: #8f9692;
+  --steel-600: #59615d;
+  --ink: #1c2220;
+
+  /* Turmeric: the one active thing */
+  --turmeric-100: #fcefc7;
+  --turmeric-400: #f0b72f;
+  --turmeric-500: #a06e00; /* focus ring; 3:1+ on every steel layer */
+  --turmeric-700: #7a4f00;
+
+  /* Chilli: expiry, conflicts, destructive */
+  --chilli-100: #fbe2dc;
+  --chilli-600: #b3301c;
+
+  /* Cardamom: done, checked, saved */
+  --cardamom-100: #e3eeda;
+  --cardamom-700: #3f6b2e;
+
+  /* Cumin: quiet labels */
+  --cumin-700: #6a4b33;
+
+  /* Roles */
+  --bg: var(--steel-50);
+  --surface: var(--steel-0);
+  --surface-2: var(--steel-100);
+  --border: var(--steel-200);
+  --text: var(--ink);
+  --text-2: var(--steel-600);
+  --focus: var(--turmeric-500);
+  --control-border: var(--steel-600);
+
+  /* Type */
+  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-step: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-panel: 12px;
+  --radius-control: 10px;
+  --shadow-float: 0 2px 6px rgb(28 34 32 / 0.08), 0 8px 24px rgb(28 34 32 / 0.08);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+
+  /* Layout */
+  --touch: 48px;
+  --touch-lg: 64px;
+  --rail-w: 264px;
+  --topbar-h: 56px;
+  --tabbar-h: 64px;
+}

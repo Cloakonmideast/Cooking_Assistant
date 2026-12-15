@@ -517,6 +517,163 @@ This is an energy heuristic, not acoustic echo cancellation. It works well
 with headphones or a speaker a little away from the mic. With loud speakers
 right next to the mic, raise the threshold or use `--no-barge-in`.
 
+## Web app
+
+The same assistant in the browser, for phones, tablets and laptops: an account
+per cook, a cooking screen you can drive by voice or touch, visual timers, a
+recipe book with a dictation builder, pantry suggestions, a shopping list and
+questions answered from your own recipes. The backend is FastAPI
+(`src/cooking_web/`) over the CLI's own agent, tools and recipe schema; the
+frontend is React + TypeScript (`web/`). The CLI keeps working unchanged.
+
+### Install
+
+```powershell
+pip install -r requirements-web.txt; pip install -e .
+cd web; npm install; npm run build; cd ..
+```
+
+Use Node 24 to build and test the frontend. `npm run build` writes
+`web/dist`, which `cooking-web serve` serves on the same port as the API.
+
+### Run
+
+```powershell
+cooking-web serve                  # http://127.0.0.1:8000 (WEB_MODE, default scripted)
+cooking-web serve --mode live      # the providers configured for the CLI
+cooking-web migrate                # apply database migrations and exit
+```
+
+For frontend work run the API with `cooking-web serve` and, in `web/`,
+`npm run dev` (http://localhost:5173, proxies `/api` and the WebSocket to port 8000).
+
+| Mode | Language model | Speech in | Speech out | Needs |
+|---|---|---|---|---|
+| `scripted` (default) | fixed rules on the server | each burst of sound is heard as the next phrase queued with `POST /api/dev/voice-script` | a quiet tone | nothing: no keys, no network |
+| `live` | `LLM_PROVIDER` (Ollama `qwen3:8b` locally, or Gemini) | Deepgram if `DEEPGRAM_API_KEY` is set, else Vosk (`VOSK_MODEL_PATH`) | Deepgram, else pyttsx3 | the same `.env` as the CLI |
+
+Credentials stay in `.env` on the server; the browser only talks to this app.
+The onboarding screen and Profile say which provider receives what (for
+example "your microphone audio while the mic is on, to Deepgram").
+
+### Set up by talking or typing
+
+From onboarding, open **Voice and privacy**, turn on **Use voice**, then select
+**Set up by talking**. The assistant asks one question at a time and shows your
+answers as you go. You can say **skip**, **repeat**, **go back**, or a correction
+such as **not peanuts, tree nuts**. Choose **Type instead** during the guide or
+start with **Set up with typed answers**. A reload restores unfinished answers.
+The guide applies them only after you confirm the summary. To make changes
+later, open **Profile** and select **Update by talking** or **Update with typed answers**.
+
+### Community Recipes
+
+Open **Recipes → Browse Community Recipes**. Visitors can browse by dish,
+ingredient, or tag and open a shared recipe link. Signing in unlocks guided
+cooking, private copies, and feedback. Select **I made this** to register that
+you cooked it and **Liked it** to leave a positive response. You can edit or
+delete your own comments or report someone else’s comment.
+
+To publish, open a saved recipe and choose **Publish or update public recipe**.
+Review the title, ingredients, method, author name, tags, and optional photo.
+Select **Publish recipe** to make that version visible. To share a mid-cook
+change, save your working version, then choose **Preview public post**. Editing
+your private recipe leaves the published version in place until you explicitly
+update it. **Unpublish** removes the listing, public link, photo, and search
+results. Copies already saved and cooks already started can still be used.
+
+In **Ask**, select **Search Community Recipes** to get answers with links to
+public recipe sections. In the cooking assistant, you can also say “search
+community recipes for dal.” Your saved recipes and the public directory have
+separate search scopes.
+
+For comment moderation, set `COMMUNITY_MODERATOR_USER_ID` to the account ID of
+an existing trusted user and restart the server. An administrator can read the
+ID from that signed-in account’s `/api/auth/me` response. The moderator sees
+**Moderate comments** in the community directory and can dismiss a report or
+hide the comment. Public recipe URLs are reachable by people who can access
+your running web server.
+
+Open it on another device on your network with `cooking-web serve --host 0.0.0.0`
+and `http://<this computer's IP>:8000`. Browsers only allow the microphone on
+`https` or `localhost`, so on another device typed and touch input work and the
+mic needs HTTPS (a reverse proxy with a certificate; then set `COOKIE_SECURE=1`).
+
+### Environment variables
+
+| Variable | Default | What it does |
+|---|---|---|
+| `WEB_MODE` | `scripted` | `scripted` or `live` |
+| `WEB_DB` | `~/.cooking-agent/web.db` | the web app's SQLite database (separate from the CLI's recipe book) |
+| `WEB_HOST`, `WEB_PORT` | `127.0.0.1`, `8000` | where `cooking-web serve` listens |
+| `WEB_STATIC_DIR` | `web/dist` if built | the built frontend to serve |
+| `WEB_ALLOWED_ORIGINS` | none | extra origins (comma-separated) allowed to call the API and open the WebSocket |
+| `COOKIE_SECURE` | off | `1` behind HTTPS |
+| `CLI_RECIPE_DB` (or `RECIPE_DB`) | the CLI's `~/.cooking-agent/recipes.db` | the CLI data offered for import |
+| `CLI_IMPORT_OWNER` | the first account | the one account allowed to import this computer's CLI data |
+| `KITCHEN_IDLE_S` | `600` | unload an account's live kitchen this long after its last device disconnects |
+| `COMMUNITY_MODERATOR_USER_ID` | unset | numeric ID of the existing account allowed to review community reports |
+| `LLM_PROVIDER`, `OLLAMA_MODEL`, `GEMINI_API_KEY`, `DEEPGRAM_API_KEY`, `VOSK_MODEL_PATH`, `STT_PROVIDER`, `TTS_PROVIDER` | as for the CLI | live-mode providers, read through `cooking_agent.config` |
+
+### Database and migrations
+
+Plain numbered SQL files in `src/cooking_web/migrations/` (`0001_initial.sql`, ...),
+applied in order and recorded in `schema_migrations`. They run automatically on
+start, or with `cooking-web migrate`. `0002_setup.sql` stores the guided setup
+draft per account. `0003_community.sql` adds public recipe versions, the community
+search index, and feedback. Add schema changes as new numbered files. Account-owned
+records and recipe search are scoped to the signed-in account.
+
+Recipes keep every version (`recipe_versions`). A cook stores which version (or
+which generated snapshot) it started from and keeps its own working copy, so
+edits during a cook never change the original; "Save as my recipe" makes a new
+recipe pointing back at the source, once per set of edits however often it's
+pressed.
+
+### How it fits together
+
+- **Accounts:** email and password (Argon2 via `pwdlib`), a random session token
+  in an HttpOnly cookie (only its hash is stored). Unsafe requests need the
+  `X-Requested-With: cooking-web` header; the WebSocket checks the Origin and the
+  cookie, and closes with code 4401 when the session ends.
+- **The kitchen:** one per signed-in account (`src/cooking_web/kitchen/`): the
+  CLI's `CookingAgent` with a web session (prep stage, checklist, working copy),
+  persistent timers and the account's recipe book and profile. Every device of
+  the account shares it. Voice, typed text and taps all go through the same
+  tools (`ToolBox.dispatch`), and the state is saved after each change, so a
+  reload, another device or a server restart carries on where you were.
+- **Voice:** the browser streams 16 kHz PCM over `/api/ws`; the server runs the
+  configured speech recognizer and sends the reply back as tagged audio to the
+  device that spoke, and its text to every device. Readings (ingredients, prep,
+  steps) go one item per segment: talk over one with a quick question or a
+  change and it carries on from where you cut in ("Back to the ingredients:
+  ..."); say "next" or ask for something new and it stops.
+- **Timers:** deadlines are stored in the database as wall-clock times.
+  Connected tabs show the same expiry. Audio-ready tabs in the same browser
+  coordinate which one plays the chime. When you return, a timer that expired
+  while nobody was connected is marked as missed. Use **Pause**, **Resume**,
+  and **+1 min**, or say “pause the rice timer” or “add one minute to the rice timer.”
+
+### Smoke test
+
+1. `cooking-web serve` (scripted mode), open http://127.0.0.1:8000, create an account, finish onboarding.
+2. Recipes > Add a recipe, or type "make jeera rice" in the cook bar. The cook opens in preview.
+3. Tap "Read ingredients aloud", tick a few, swap one ("use butter instead of ghee"); the steps that use it are marked.
+4. Start cooking, Next, start the step's timer; open the same account in a second browser tab and watch both follow.
+5. Save as my recipe; the original stays as it was in the book.
+6. Reload the page mid-cook: same step, same timers.
+
+The Python tests cover the real HTTP and WebSocket routes with scripted
+providers and the existing CLI. The browser suite starts a local server with a
+temporary database, uses scripted providers, and checks phone, tablet and desktop layouts.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests_web tests -q
+cd web
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Development
 
 ```bash
@@ -548,4 +705,8 @@ src/cooking_agent/
   bench.py        latency benchmark
   config.py       env-driven provider selection
   providers/      gemini, deepgram, local (vosk, pyttsx3), fake
+src/cooking_web/  the web app (FastAPI): auth, profiles, recipes, imports, drafts, cooks, timers,
+                  pantry, shopping, rag (FTS5 search + grounded answers), ws, kitchen/ (per-account runtime)
+web/              the React + TypeScript frontend
+tests_web/        web app tests (versioned; `tests/` is local only)
 ```

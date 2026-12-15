@@ -1,0 +1,71 @@
+.page {
+  max-width: 760px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.urlRow {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.urlRow > :first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.urlBtn {
+  margin-top: 0;
+}
+.or {
+  color: var(--text-2);
+}
+.fileRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.fileLabel:has(.fileInput:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.fileLabel {
+  cursor: pointer;
+}
+.how {
+  color: var(--text-2);
+}
+.previewHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.editRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.editRow > :first-child {
+  flex: 1 1 280px;
+}
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
