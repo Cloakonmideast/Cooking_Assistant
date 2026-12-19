@@ -1,0 +1,77 @@
+.lines {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.lines li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.lines li:first-child {
+  border-top: 1px solid var(--border);
+}
+.steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.steps li:first-child {
+  border-top: 1px solid var(--border);
+}
+.num {
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 62ch;
+}
+.warnList {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2em;
+}
+.warnList li + li {
+  margin-top: var(--space-1);
+}
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.editRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: start;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.editFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.timerField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.timerField input {
+  width: 6rem;
+}

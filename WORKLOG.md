@@ -5,6 +5,66 @@ says what was done, why, and how it was checked.
 
 ---
 
+## 2026-12-15 — Community Recipes built and verified
+
+* Wrote `COMMUNITY_PLAN.md` and implemented public recipe previews, versioned publishing, search by dish or ingredient, tag filters, shareable links, and optional photos. A public revision carries the author’s display name, recipe content and attribution. Private notes and profile data stay in the account. The server decodes photo uploads and stores a resized JPEG.
+* Connected public recipes to the existing cooking session, dietary checks and timers. Each cook pins the version that was open at the start. Saved private copies and edited variants carry attribution. Publishing an update leaves those copies intact. Unpublishing removes the public recipe, photo, and search results.
+* Added **I made this**, **Liked it**, editable comments, reports, and a report queue for the account configured with `COMMUNITY_MODERATOR_USER_ID`. Added an explicit community scope to Ask with recipe and step links, plus a community search command for the cooking assistant.
+* Ran the complete Python suite (833 passed), the 17-turn CLI demo, the frontend type check and production build, and Playwright (32 passed across phone, tablet and desktop, four duplicate microphone cases intentionally skipped). The migration applied to a fresh database, upgraded a Phase 1 fixture without losing the recipe or cook, and did nothing when run a second time. Impeccable’s source scan found no issues.
+* The regression run used scripted providers. Python still reports the Starlette TestClient deprecation warning, and Windows logged connection resets when Chromium closed some test connections. The final suites passed.
+
+## 2026-12-15 — Phase 1 implementation and verification completed
+
+* Added guided profile setup to onboarding and Profile. The kitchen asks one question at a time and accepts the same commands by voice or typing. `0002_setup.sql` stores the pending answers across reconnects. Confirmation applies the profile, including the original allergy and condition wording. The server checks consent before starting microphone recognition and stops active recognition if consent is revoked.
+* Fixed private recipe editing. Voice substitutions keep the amount and unit unless the cook specifies new ones. The server now parses typed ingredient lines and preserves existing ingredient data for unchanged lines. Touch and voice use the same cooking completion transition. A new edit or discard clears the saved indicator for the old working version.
+* Added voice controls for pause, resume and extra timer time. Made active countdowns visible near the top of the cook screen, adjusted the paused indicator and widened touch targets. At 768px the cook screen switches to a side panel. Audio-ready tabs coordinate the timer chime. Expirations still appear visually on connected tabs and as missed after an offline expiry.
+* Closed active WebSockets for a revoked session immediately. Independent sign-ins stay connected. Bounded each socket's audio queue and corrected user transcript turn numbers. Stabilized WebSocket test reads so a timed-out read cannot consume the next event behind the test's back.
+* Kept the web app in `cooking_web` with numbered SQL migrations for SQLite and FTS5. Web profiles use the cook's stated values. CLI import is restricted to `CLI_IMPORT_OWNER` or the first account. Audio remains tagged per segment, and Deepgram TTS reuses its underlying connection. Silent touch edits leave playback alone. Navigation uses `expected_rev`, private variants use `cook:{id}:edit:{edit_rev}`, and touch amount edits apply at the recipe's original serving count.
+* Added Playwright tests for signup, setup, dictation, recipe book operations, cooking and private variants, timers across tabs, pantry, shopping and citations. Verified 29 browser tests across phone, tablet and desktop sizes, with four duplicate microphone cases skipped. Python reported 827 passing tests (130 web, 697 CLI). The frontend production build and 17-turn CLI demo also passed.
+* Ran live-mode checks with Ollama, Deepgram, Vosk and Windows speech synthesis. A prerecorded spoken ingredients request produced first audio in about 3.2s with Deepgram and 0.9s with Vosk and pyttsx3 in separate smoke runs. Ollama generation took about 12–22s across two runs. Also exercised the browser microphone path using a recorded fixture, interruption, recipe edits, a timer, and a private save. The Deepgram connection timed out in a harness run after input frames stopped. The continuous browser fixture produced spoken audio. A synthetic named-timer fixture was misrecognized by Vosk. A clearer 30-second timer request worked.
+* Reviewed the cook screen, recipe book, builder, pantry, shopping and guided onboarding with Impeccable and Chromium. Verified there was no horizontal page overflow at the three test widths. Fixed setup text contrast and updated design tokens and examples where the shipped layout differed. Physical microphone and device checks and a manual screen-reader pass remain open.
+* Updated `README.md` and `IMPLEMENTATION_PLAN.md`. Feature 10 remains at the owner approval gate.
+
+## 2026-12-15 — Web app Phase 1 built (not yet fully verified); handed over to Codex
+
+* **Built the web app** from `CLAUDE_BUILD_PROMPT.md` and `IMPLEMENTATION_PLAN.md`:
+  * a FastAPI backend in `src/cooking_web/`: accounts with server sessions, profiles, recipe book with versions, imports and the CLI import, drafts, cooks with a working copy and save-as-my-recipe, persistent timers, pantry, shopping, FTS5 search with cited answers, and a per-account WebSocket "kitchen" that runs the CLI's agent;
+  * a React + TypeScript frontend in `web/`: every Phase 1 page, the katori timer cups and a voice bar;
+  * `requirements-web.txt`, the `cooking-web serve|migrate` command, and a README "Web app" section.
+* **CLI kept as it was.** Core changes are additive only: `Recipe.prep`, `ToolBox.supports_prep` / `_fold_prep`, the `CookingAgent._match` hook, and new `Awaiting` values. Checked: `cooking-agent demo` runs to the end.
+* **Fixed while testing:**
+  * Opening another cook replaced the session object that the tools still held, so the app said "No recipe is loaded". The session is now updated in place.
+  * The app's open question wasn't saved or broadcast after a turn.
+  * "Start cooking" didn't offer the step timer.
+  * Timer times were converted to milliseconds twice.
+  * The dev voice-script route's body was read as a query parameter.
+  * Touch amounts are now "as the recipe is written", matching the dialog.
+  * The live Vosk model is loaded once at startup instead of at every "mic on".
+* **Checked:** `pytest tests_web tests` 814 passed (117 web, 697 CLI). `npx tsc --noEmit` and `npm run build` pass. `impeccable detect` is clean on `web/src` and on `/signin`. Live mode boots with Ollama and Deepgram.
+* **Not done** (the owner stopped the session to hand over to Codex):
+  * The end-to-end browser test pass was stopped early, with no findings reported.
+  * No real-model or real-mic run yet.
+  * DESIGN.md and `.impeccable/design.json` were written by a stopped agent and haven't been reviewed.
+  * Profile setup by voice was added to the plan (item 1b) but not built.
+* **Handover:** `CODEX_HANDOFF.md` has the full prompt, the fix list and the plugins to use. `IMPLEMENTATION_PLAN.md` has a Status table and the voice-setup item and acceptance check. Nothing is committed.
+
+## 2026-11-18 — Design: prep stage, read-aloud recipe, picking up after an interruption
+
+* **Ran the app** (no code changes): `demo` ran to the end, `diagnose --mic-seconds 0`
+  was all `[ok]` (Vosk, pyttsx3, Ollama), and `chat` found and walked a jeera rice
+  recipe on qwen3:8b. Recorded which keys are set: Gemini yes, Deepgram no
+  (voice runs on the offline speech).
+* **Wrote the design** for the cook's new requests in
+  `docs/superpowers/specs/2026-11-18-prep-and-resume-design.md` (not tracked
+  by git, like the rest of `docs/`): ingredients and the recipe read aloud on
+  request, an ingredient check and a prep stage before cooking, no automatic
+  start, carrying on after an interruption (fillers, questions and small
+  changes resume; a new direction drops what was left), and a timer follow-up
+  that says you can carry on meanwhile. The cook chose code-tracked resuming
+  (over asking the model to continue) and a separate prep list in recipes
+  (over prep from ingredient notes only). Not built yet: waiting for the cook
+  to approve the design.
+
 ## 2026-11-16 — "nuts" covers peanuts; old backup deleted; docs and tests no longer tracked
 
 * **A "nuts" allergy now covers peanuts** in the main safety check (peanut,

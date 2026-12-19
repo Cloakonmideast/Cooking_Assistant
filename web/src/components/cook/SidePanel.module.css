@@ -1,0 +1,18 @@
+.panel {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: calc(100dvh - var(--topbar-h) - 200px);
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--steel-0);
+  overflow-y: auto;
+}
+.body {
+  outline-offset: 4px;
+}
+.panel > * {
+  flex: none;
+}

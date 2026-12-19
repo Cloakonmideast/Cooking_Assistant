@@ -209,6 +209,7 @@ RECIPE_PROMPT = (
     "Servings: {servings}.\n"
     "{constraints}"
     "{profile}"
+    "{prep}"
     "It will be read aloud one step at a time, so keep each step to one or two short "
     "sentences with a single action, use plain words (no symbols or abbreviations other "
     "than common units), and set timer_minutes on steps that involve waiting."
@@ -217,6 +218,11 @@ RECIPE_PROMPT = (
 
 class ToolBox:
     """Owns the tools and executes calls against the cooking session and timers."""
+
+    # The CLI walks steps only: any prep list a model writes is folded into the
+    # steps (see _write_recipe). The web app reads prep separately and sets these.
+    supports_prep = False
+    prep_instruction = ""
 
     def __init__(self, session: CookingSession, timers: TimerManager, llm: LLMProvider,
                  store: Optional[RecipeStore] = None, prefs: Optional[PreferenceStore] = None):
@@ -464,6 +470,7 @@ class ToolBox:
                 servings=servings or 4,
                 constraints=f"Constraints: {a.constraints}.\n" if a.constraints else "",
                 profile=describe_for_recipe(profile),
+                prep=self.prep_instruction,
             )
             recipe, warnings = await self._write_recipe(prompt, request)
             warnings += self._learned_diet_warnings(recipe, request)
@@ -486,7 +493,7 @@ class ToolBox:
     async def _write_recipe(self, prompt: str, request: str = "") -> tuple[Recipe, list[str]]:
         """Have the LLM write a recipe; if it includes something the cook's
         allergies, conditions or diet rule out, send it back once to fix."""
-        recipe = await self.llm.generate_structured(prompt, Recipe)
+        recipe = self._fold_prep(await self.llm.generate_structured(prompt, Recipe))
         conflicts = self._conflicts([i.name for i in recipe.ingredients], request)
         if not conflicts:
             return recipe, []
@@ -494,9 +501,15 @@ class ToolBox:
         retry = (f"{prompt}\nYour previous version included "
                  f"{'; '.join(c.message() for c in conflicts)}. This cook must not have these. "
                  "Rewrite the whole recipe without them, using safe substitutes.")
-        recipe = await self.llm.generate_structured(retry, Recipe)
+        recipe = self._fold_prep(await self.llm.generate_structured(retry, Recipe))
         conflicts = self._conflicts([i.name for i in recipe.ingredients], request)
         return recipe, [self._warning_text(c) for c in conflicts]
+
+    def _fold_prep(self, recipe: Recipe) -> Recipe:
+        """Without prep support, prep jobs become the first steps, so nothing is lost."""
+        if self.supports_prep or not recipe.prep:
+            return recipe
+        return recipe.model_copy(update={"steps": [*recipe.prep, *recipe.steps], "prep": []})
 
     def _diets(self, profile: dict, request: str) -> tuple[list[str], set[str]]:
         """Diets to check (stated ones plus any named in the request, e.g.

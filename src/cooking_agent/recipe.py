@@ -98,7 +98,29 @@ class Recipe(BaseModel):
     title: str = Field(min_length=1)
     servings: int = Field(ge=1, le=50)
     ingredients: list[Ingredient] = Field(min_length=1)
+    # Optional, so recipes saved before it existed still load. Prep jobs done
+    # before cooking starts (rinsing, soaking, chopping, measuring).
+    prep: list[Step] = Field(default_factory=list, description=(
+        "Preparation jobs done before cooking starts (washing, soaking, chopping, measuring), one short "
+        "sentence each. Leave empty unless asked for."))
     steps: list[Step] = Field(min_length=1)
+
+
+def derived_prep(recipe: Recipe) -> list[Step]:
+    """Prep jobs for a recipe saved without a prep list: one per prep note on
+    the ingredients ("Onion: finely chopped."), grouped when ingredients share
+    a note ("Onion and tomato: finely chopped."). No notes, no prep jobs."""
+    groups: dict[str, list[str]] = {}
+    for ing in recipe.ingredients:
+        note = (ing.note or "").strip().strip(".")
+        if not note or note.lower().startswith("instead of"):
+            continue
+        groups.setdefault(note.lower(), []).append(ing.name)
+    jobs = []
+    for note, names in groups.items():
+        who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        jobs.append(Step(instruction=f"{who[:1].upper()}{who[1:]}: {note}."))
+    return jobs
 
 
 def format_quantity(q: float) -> str:

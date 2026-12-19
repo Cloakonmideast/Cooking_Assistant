@@ -1,0 +1,137 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.heading {
+  font-size: var(--text-lg);
+}
+.count {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.quiet {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  max-width: 60ch;
+}
+.servings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.check {
+  flex: 1;
+  min-width: 0;
+}
+.line {
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+.stepItem {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.stepItem[data-current] {
+  background: var(--turmeric-100);
+  border-bottom-color: transparent;
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: var(--space-1);
+  border-radius: 50%;
+  background: var(--steel-100);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stepItem[data-current] .stepNo {
+  background: var(--turmeric-400);
+}
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+.stepText {
+  font-size: var(--text-md);
+  max-width: 60ch;
+}
+.stepMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.stepMeta:empty {
+  display: none;
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+}
+.changeText {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.actionsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+@media (max-width: 479px) {
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+}

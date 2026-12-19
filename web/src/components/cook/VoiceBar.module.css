@@ -1,0 +1,151 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 36px;
+}
+.turn {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--steel-400);
+}
+.turn[data-state="listening"],
+.turn[data-state="speaking"] {
+  background: var(--turmeric-400);
+  outline: 2px solid var(--turmeric-700);
+  outline-offset: 1px;
+}
+.turn[data-state="thinking"] {
+  background: var(--steel-600);
+  animation: breathe 1.2s var(--ease) infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn[data-state="thinking"] {
+    animation: none;
+  }
+}
+.line {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+.line[data-partial] {
+  color: var(--text-2);
+}
+.turnLabel {
+  font-weight: 700;
+  color: var(--cumin-700);
+}
+.quiet {
+  color: var(--text-2);
+}
+.chips {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 479px) {
+  .send {
+    display: none;
+  }
+  .status {
+    flex-wrap: wrap;
+  }
+  .chips {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
+.error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--chilli-100);
+  color: var(--ink);
+}
+.log {
+  max-height: min(40dvh, 320px);
+  overflow-y: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--steel-0);
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+.logLine {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.who {
+  color: var(--cumin-700);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.logLine[data-role="user"] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Wide: status and controls share one row, so the step keeps the height. */
+@media (min-width: 900px) {
+  .bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-5);
+    padding-left: var(--space-6);
+    padding-right: var(--space-6);
+  }
+  .log,
+  .error {
+    flex: 1 1 100%;
+  }
+  .status {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .controls {
+    flex: 0 1 540px;
+  }
+}

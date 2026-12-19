@@ -1,0 +1,27 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 52ch;
+  padding: var(--space-5) 0;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--steel-100);
+  color: var(--steel-600);
+}
+.title {
+  font-size: var(--text-md);
+}
+.desc {
+  color: var(--text-2);
+}
+.action {
+  margin-top: var(--space-3);
+}

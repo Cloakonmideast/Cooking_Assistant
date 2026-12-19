@@ -513,11 +513,7 @@ class CookingAgent:
         heard_recently = time.perf_counter() - self._last_spoke_at <= QUESTION_FRESH_S
         question_fresh, setup_fresh = self._question_fresh and heard_recently, self._setup_fresh
         self._question_fresh = self._setup_fresh = self._question_pending = False
-        match = None
-        if self.config.instant_commands:
-            match = match_command(raw, self.session, self.tools.store, self.timers.active_names,
-                                  self.session.awaiting if question_fresh else None,
-                                  setup_open=setup_fresh and self.session.setup_pending)
+        match = self._match(raw, question_fresh, setup_fresh) if self.config.instant_commands else None
         try:
             if match is not None:
                 committed = [Message("user", raw)]
@@ -538,6 +534,12 @@ class CookingAgent:
             self._commit(committed)
         finally:
             q.put_nowait(_END)
+
+    def _match(self, raw: str, question_fresh: bool, setup_fresh: bool):
+        """The instant command these words are, if any (a hook for the web app's extra commands)."""
+        return match_command(raw, self.session, self.tools.store, self.timers.active_names,
+                             self.session.awaiting if question_fresh else None,
+                             setup_open=setup_fresh and self.session.setup_pending)
 
     async def _instant(self, match, committed: list[Message], spoken: list[str],
                        emit: Callable[[str], None], m: TurnMetrics) -> None:
