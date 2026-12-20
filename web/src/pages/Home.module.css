@@ -43,6 +43,12 @@
   font-size: var(--text-xl);
   max-width: 20ch;
 }
+.assistant {
+  min-width: 0;
+  background: var(--steel-100);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
 .section {
   display: flex;
   flex-direction: column;

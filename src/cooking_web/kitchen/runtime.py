@@ -20,7 +20,9 @@ import contextlib
 import dataclasses
 import json
 import logging
+import re
 import time
+from contextvars import ContextVar
 from typing import Any, Callable, Optional
 
 from cooking_agent.providers.base import ToolCall
@@ -46,6 +48,8 @@ TIMER_ACTIONS = {"timer_start", "timer_pause", "timer_resume", "timer_cancel", "
 # device moved on first) is refused instead of skipping a step.
 NAV_ACTIONS = {"next_step", "previous_step", "start_cooking", "next_prep", "start_prep"}
 ACTION_LOG_DAYS = 2
+CHEF_WAKE = re.compile(r"^\s*hey[\s,]+chef\b[\s,.:;!?-]*", re.I)
+CHEF_REPLY_WINDOW = 10.0
 
 
 class KitchenError(Exception):
@@ -72,6 +76,7 @@ class Conn:
         self.open = True
         self.stt_task: Optional[asyncio.Task] = None
         self.frames: Optional[asyncio.Queue] = None
+        self.chef_mode = False
 
     def send_json(self, msg: dict) -> None:
         if self.open:
@@ -90,6 +95,7 @@ class Kitchen:
         self.user_id = user_id
         self.conns: list[Conn] = []
         self.audio_from: Optional[Conn] = None  # the device that spoke or tapped last hears the reply
+        self._recipe_request: ContextVar[Optional[tuple[Conn, str]]] = ContextVar("recipe_request", default=None)
         self._builder_conn: Optional[Conn] = None
         self._seq = 0
         self._release_task: Optional[asyncio.Task] = None
@@ -369,6 +375,11 @@ class Kitchen:
         self.agent.pending = None
         self.send_reading(None)
         self.broadcast({"type": "cook", "cook": self.cook_api()})
+        request = self._recipe_request.get()
+        if request is not None:
+            device, screen = request
+            if device.screen == screen:
+                device.send_json({"type": "open_cook", "cook_id": self.cook_id})
 
     async def open_recipe(self, recipe_id: int) -> dict:
         stored = require_recipe(self.db, self.user_id, recipe_id)
@@ -790,7 +801,11 @@ class Kitchen:
             self.audio_from = conn
             if conn.screen == "builder":
                 self._builder_conn = conn
-        self.agent.on_final(text)
+        request = self._recipe_request.set((conn, conn.screen) if conn is not None else None)
+        try:
+            self.agent.on_final(text)
+        finally:
+            self._recipe_request.reset(request)
         return True
 
     async def _setup_answer(self, conn: Conn, text: str) -> None:
@@ -814,9 +829,10 @@ class Kitchen:
 
     def focus(self, conn: Conn, screen: str, cook_id: Optional[int], draft_id: Optional[int]) -> None:
         was_setup = conn.screen == "setup"
-        conn.screen = screen if screen in ("cook", "builder", "other", "setup") else "other"
+        conn.screen = screen if screen in ("home", "cook", "builder", "other", "setup") else "other"
         conn.cook_id, conn.draft_id = cook_id, draft_id
-        if was_setup and conn.screen != "setup":
+        if was_setup and conn.screen != "setup" and (
+                not conn.chef_mode or not load_profile(self.db, self.user_id).voice_consent):
             self._stop_voice(conn)
         if conn.screen == "setup":
             draft = self.profile_setup.get()
@@ -832,7 +848,7 @@ class Kitchen:
             return
         if conn.screen == "setup":
             draft = self.profile_setup.get()
-            allowed = draft is not None and draft.profile.voice_consent
+            allowed = draft.profile.voice_consent if draft is not None else load_profile(self.db, self.user_id).voice_consent
         else:
             allowed = load_profile(self.db, self.user_id).voice_consent
         if not allowed:
@@ -876,6 +892,7 @@ class Kitchen:
     async def _listen(self, conn: Conn, stt) -> None:
         q = conn.frames
         setup = conn.screen == "setup"
+        armed_until = 0.0
 
         def partial(text: str) -> None:
             send = conn.send_json if setup else self.broadcast
@@ -890,7 +907,30 @@ class Kitchen:
 
         try:
             async for ev in stt.stream(frames()):
-                if not conn.open or setup != (conn.screen == "setup"):
+                if not conn.open:
+                    break
+                if conn.chef_mode:
+                    if conn.stt_task is not asyncio.current_task():
+                        break
+                    text = ev.text.strip() if ev.text else ""
+                    wake = CHEF_WAKE.match(text)
+                    if ev.kind == "partial" and (wake or time.monotonic() < armed_until):
+                        conn.send_json({"type": "partial", "text": text})
+                    if ev.kind != "final" or not text or text == UNHEARD:
+                        continue
+                    conn.send_json({"type": "partial", "text": ""})
+                    if wake:
+                        text = text[wake.end():].strip()
+                        if not text:
+                            armed_until = time.monotonic() + CHEF_REPLY_WINDOW
+                            conn.send_json({"type": "chef_ready"})
+                            continue
+                    elif time.monotonic() >= armed_until:
+                        continue
+                    armed_until = 0.0
+                    conn.send_json({"type": "chef_command", "text": text})
+                    continue
+                if setup != (conn.screen == "setup"):
                     break
                 if ev.kind == "partial" and ev.text:
                     partial(ev.text)

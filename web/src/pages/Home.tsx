@@ -18,8 +18,9 @@ import type { CookState, CookSummary, Timer } from "../api/types";
 import { useAsync } from "../api/useAsync";
 import { useAuth } from "../auth";
 import { TimerDock } from "../components/TimerCup";
+import { VoiceBar } from "../components/cook/VoiceBar";
 import { Banner, Button, Field, Input, SkeletonLines, Skeleton } from "../components/ui";
-import { useKitchen } from "../kitchen";
+import { useKitchen, useKitchenFocus } from "../kitchen";
 import { useShellTimers } from "../layout/ShellTimersSlot";
 import styles from "./Home.module.css";
 
@@ -91,6 +92,7 @@ const SHORTCUTS: { to: string; label: string; text: string; icon: LucideIcon }[]
 
 export default function Home() {
   const navigate = useNavigate();
+  useKitchenFocus("home");
   const { user } = useAuth();
   const slot = useShellTimers();
   const fallback = useFallbackTimers(!slot.live);
@@ -177,6 +179,10 @@ export default function Home() {
 
       <div className={styles.main}>
         <h1 className={styles.title}>{first ? `What are we cooking, ${first}?` : "What are we cooking?"}</h1>
+
+        <section className={styles.assistant} aria-label="Chef, the cooking assistant">
+          <VoiceBar example="Find me a recipe for jeera rice" listeningHint="Ask for a recipe, an ingredient, or a timer." />
+        </section>
 
         {(loadingCooks || active || others.length > 0 || activeQ.error) && (
           <section className={styles.section} aria-labelledby="home-continue">

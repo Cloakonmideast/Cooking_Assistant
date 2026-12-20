@@ -312,13 +312,13 @@ export type ActionName =
   | "timer_pause" | "timer_resume" | "timer_cancel" // {id}
   | "timer_extend"; // {id, seconds}
 
-export type KitchenScreen = "cook" | "builder" | "setup" | "other";
+export type KitchenScreen = "home" | "cook" | "builder" | "setup" | "other";
 export type ClientMessage =
   | { type: "hello"; client_id: string; screen: KitchenScreen; cook_id?: number; draft_id?: number }
   | { type: "focus"; screen: KitchenScreen; cook_id?: number; draft_id?: number }
   | { type: "say"; text: string; action_id: string } // typed utterance, same path as voice
   | { type: "action"; name: ActionName; args?: Record<string, unknown>; action_id: string; expected_rev?: number }
-  | { type: "voice_start"; sample_rate: 16000 } // then send binary frames: PCM16 LE mono 16 kHz, ~20 ms each
+  | { type: "voice_start"; sample_rate: 16000; chef?: true } // then send PCM16 LE mono frames
   | { type: "voice_stop" }
   | { type: "mute"; muted: boolean } // muted: no audio is sent to this device, text still is
   | { type: "interrupt"; heard_seq: number | null } // this device stopped playback; heard_seq = segment playing when stopped
@@ -334,12 +334,15 @@ export interface Segment {
 export type ServerMessage =
   | { type: "snapshot"; server_now: number; cook: CookState | null; draft: Draft | null; timers: Timer[] }
   | { type: "cook"; cook: CookState | null }
+  | { type: "open_cook"; cook_id: number }
   | { type: "draft"; draft: Draft | null }
   | { type: "setup"; setup: ProfileSetup | null }
   | { type: "timers"; server_now: number; timers: Timer[] }
   | { type: "timer_fired"; server_now: number; timer: Timer } // live expiry: chime + show, once per timer id per device
   | { type: "transcript"; role: "user" | "assistant"; text: string; turn: number }
   | { type: "partial"; text: string } // live speech-to-text while the cook talks
+  | { type: "chef_ready" }
+  | { type: "chef_command"; text: string }
   | { type: "segment"; segment: Segment } // text about to be spoken (sent to every device)
   | { type: "playback_stop"; turn: number } // stop playing anything from this turn or older
   | { type: "turn_state"; state: "listening" | "thinking" | "speaking" }

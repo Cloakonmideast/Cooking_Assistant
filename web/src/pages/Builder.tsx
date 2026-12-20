@@ -280,7 +280,7 @@ function DraftEditor({ id }: { id: number }) {
           )}
           {voice.listening && (
             <p className={styles.heard} aria-live="off">
-              {partial || "Listening…"}
+              {partial || "Say ‘Hey Chef’, then dictate."}
             </p>
           )}
         </div>

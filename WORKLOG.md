@@ -5,6 +5,15 @@ says what was done, why, and how it was checked.
 
 ---
 
+## 2026-12-20 — Hey Chef voice controls across the web app
+
+* Added a per-device wake phrase for web microphone input. Chef waits for **Hey Chef** and accepts a command on the same utterance or after a short pause. Added voice navigation, labeled page controls, field entry, shopping actions and recipe requests across signed-in pages.
+* Verified the web suite (137 Python tests) and scripted browser flows for wake phrase gating, navigation, filling and submitting a form, cooking, recipe dictation and guided setup. Rebuilt the frontend and restarted the local live server.
+
+## 2026-12-20 — Cooking assistant on the home screen
+
+* Added mic and typed conversation controls to **What are we cooking?**. A recipe request opens the cooking screen on the device that asked, and the microphone stays on through that transition. Verified with a scripted microphone in Playwright and a two-socket backend test.
+
 ## 2026-12-15 — Community Recipes built and verified
 
 * Wrote `COMMUNITY_PLAN.md` and implemented public recipe previews, versioned publishing, search by dish or ingredient, tag filters, shareable links, and optional photos. A public revision carries the author’s display name, recipe content and attribution. Private notes and profile data stay in the account. The server decodes photo uploads and stores a resized JPEG.

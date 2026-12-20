@@ -192,6 +192,7 @@ async def handle(kitchen, conn: Conn, data: dict) -> None:
         conn.send_json({"type": "action_result", "action_id": action_id, "ok": bool(out.get("ok")),
                         **({"error": out["error"]} if out.get("error") else {})})
     elif t == "voice_start":
+        conn.chef_mode = data.get("chef") is True
         kitchen.audio_from = conn
         kitchen.start_voice(conn)
     elif t == "voice_stop":

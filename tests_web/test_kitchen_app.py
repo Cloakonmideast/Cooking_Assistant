@@ -472,6 +472,19 @@ def test_go_on_resumes_without_a_label_and_navigation_drops_it(db):
 
 
 # ======================================================================= voice (scripted STT, real audio path)
+def test_home_recipe_request_opens_the_cook_only_on_the_requesting_socket(db):
+    with app_client(db) as c:
+        signup(c, "a@example.com")
+        with socket(c, screen="home") as requester, socket(c, screen="home") as other:
+            requester.say("find me a recipe for jeera rice")
+            opened = requester.until(lambda m: m["type"] == "open_cook")
+            cook = cook_msg(other, lambda item: item["id"] == opened["cook_id"])
+            assert cook["title"] == "Jeera Rice"
+            other.send({"type": "ping"})
+            other.until(lambda m: m["type"] == "pong")
+            assert all(m["type"] != "open_cook" for m in other.seen)
+
+
 def _pcm(ms: int, loud: bool) -> list[bytes]:
     frames = []
     for f in range(ms // 20):

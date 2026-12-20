@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Check, Pencil, Plus, ShoppingBasket, Trash2, X } from "lucide-react";
 import {
   type ShoppingList,
@@ -26,7 +26,9 @@ interface Group {
 
 export default function Shopping() {
   const toast = useToast();
-  const q = useAsync(() => getShopping(), []);
+  const location = useLocation();
+  const chefUpdate = (location.state as { chefUpdate?: number } | null)?.chefUpdate;
+  const q = useAsync(() => getShopping(), [chefUpdate]);
   // The fetched list is copied into local state so optimistic edits can use functional updates.
   const [list, setList] = useState<ShoppingList | null>(null);
   useEffect(() => {

@@ -566,6 +566,19 @@ start with **Set up with typed answers**. A reload restores unfinished answers.
 The guide applies them only after you confirm the summary. To make changes
 later, open **Profile** and select **Update by talking** or **Update with typed answers**.
 
+### Use Chef hands-free
+
+With voice enabled, turn on the microphone once and allow browser access. Say
+**“Hey Chef”** followed by a request, or pause after **“Hey Chef”** and speak
+within ten seconds. The microphone stays on when you change screens in the app.
+
+- **“Hey Chef, open my recipes”**, **“Hey Chef, go to pantry”**, and **“Hey Chef, show Community Recipes”** navigate between pages.
+- **“Hey Chef, find me a recipe for jeera rice”** opens a cook. **“Hey Chef, next step”**, **“Hey Chef, read the ingredients”**, and **“Hey Chef, set a timer for ten minutes”** work during cooking.
+- **“Hey Chef, show controls”** reads the first ten available controls on the page or dialog. Say **“Hey Chef, choose two”** to use one, or **“Hey Chef, click”** followed by its label. To edit a field, say **“Hey Chef, focus”** and its label, then **“Hey Chef, type”** and your text. **“Hey Chef, press Enter”** submits a focused field where the page supports it.
+- **“Hey Chef, add tomatoes to my shopping list”** adds an item. **“Hey Chef, stop listening”** closes the microphone until you turn it on again.
+
+Signing in, pasting links, granting browser microphone permission, and selecting files in the operating system use their usual controls. With the mic on, the configured speech recognizer receives audio to listen for the wake phrase.
+
 ### Community Recipes
 
 Open **Recipes → Browse Community Recipes**. Visitors can browse by dish,
@@ -657,7 +670,7 @@ pressed.
 ### Smoke test
 
 1. `cooking-web serve` (scripted mode), open http://127.0.0.1:8000, create an account, finish onboarding.
-2. Recipes > Add a recipe, or type "make jeera rice" in the cook bar. The cook opens in preview.
+2. On **What are we cooking?**, type or say "find me a recipe for jeera rice" in the cooking assistant. The cook opens in preview. To speak, enable voice in Profile and tap **Turn microphone on**.
 3. Tap "Read ingredients aloud", tick a few, swap one ("use butter instead of ghee"); the steps that use it are marked.
 4. Start cooking, Next, start the step's timer; open the same account in a second browser tab and watch both follow.
 5. Save as my recipe; the original stays as it was in the book.
