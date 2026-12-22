@@ -28,6 +28,7 @@
 }
 .btn:active:not(:disabled) {
   background: var(--turmeric-400);
+  color: var(--on-accent);
 }
 .btn:disabled {
   opacity: 0.4;

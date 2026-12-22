@@ -148,10 +148,10 @@ class PersistentTimers:
             self._stop(row["id"], "cancelled")  # reusing a name restarts it, as in the CLI
             replaced = True
         now = self._clock()
-        cur = self.db.run("INSERT INTO timers (owner_id, cook_id, name, duration_s, deadline, state, created_at) "
-                          "VALUES (?, ?, ?, ?, ?, 'running', ?)",
+        row = self.db.one("INSERT INTO timers (owner_id, cook_id, name, duration_s, deadline, state, created_at) "
+                          "VALUES (?, ?, ?, ?, ?, 'running', ?) RETURNING id",
                           (self.owner_id, cook_id if cook_id is not None else self.cook_id, key, seconds, now + seconds, now))
-        tid = int(cur.lastrowid)
+        tid = row["id"]
         self._schedule(tid, now + seconds)
         self._on_change()
         return self.api(self._row(tid)) | {"_replaced": replaced}

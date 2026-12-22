@@ -39,7 +39,7 @@ class DeepgramSTT:
 
     def __init__(self, api_key: Optional[str] = None, model: str = "nova-3",
                  endpointing_ms: int = 300, utterance_end_ms: int = 1000, language: str = "en",
-                 base_url: str = BASE_URL):
+                 base_url: str = BASE_URL, language_hints: tuple[str, ...] = ()):
         self.key = _key(api_key)
         self.base_url = base_url
         self.params = {
@@ -54,11 +54,13 @@ class DeepgramSTT:
             "vad_events": "true",
             "smart_format": "true",
         }
+        if language == "multi" and language_hints:
+            self.params["language_hint"] = language_hints
 
     async def stream(self, audio: AsyncIterator[bytes]) -> AsyncIterator[SttEvent]:
         from websockets.asyncio.client import connect
 
-        url = f"{self.base_url}/v1/listen?{urlencode(self.params)}"
+        url = f"{self.base_url}/v1/listen?{urlencode(self.params, doseq=True)}"
         async with connect(url, additional_headers={"Authorization": f"Token {self.key}"},
                            max_size=None) as ws:
 

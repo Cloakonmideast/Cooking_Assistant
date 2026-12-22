@@ -22,8 +22,9 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   min-height: var(--touch);
   border-radius: var(--radius-panel);
-  background: var(--ink);
-  color: var(--steel-0);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
   box-shadow: var(--shadow-float);
   pointer-events: auto;
   animation: in var(--dur) var(--ease);
@@ -38,10 +39,10 @@
   flex: none;
 }
 .success .icon {
-  color: #a9d28f;
+  color: var(--cardamom-700);
 }
 .error .icon {
-  color: #ff9d8c;
+  color: var(--chilli-600);
 }
 .info .icon {
   color: var(--turmeric-400);
@@ -59,10 +60,10 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--steel-200);
+  color: var(--text-2);
 }
 .close:hover {
-  background: rgb(251 251 250 / 0.12);
+  background: var(--steel-200);
 }
 .close:focus-visible {
   outline-color: var(--turmeric-400);

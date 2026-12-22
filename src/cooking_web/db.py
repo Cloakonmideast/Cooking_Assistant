@@ -34,6 +34,8 @@ def migration_files() -> list[tuple[int, Path]]:
 
 
 class Database:
+    postgres = False
+
     def __init__(self, path: str | Path):
         self.path = str(path)
         if self.path != ":memory:":

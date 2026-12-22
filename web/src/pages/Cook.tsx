@@ -188,7 +188,8 @@ export default function Cook() {
             </div>
           )}
           <StageBar />
-          <VoiceBar />
+          <VoiceBar example="Type, like ‘next’" listeningHint="Say next, repeat, or ask about the dish."
+            onResumeReading={() => void run("resume_reading")} />
         </div>
 
         <IngredientDialog index={modal?.kind === "ingredient" ? modal.index : null} onClose={closeModal} />

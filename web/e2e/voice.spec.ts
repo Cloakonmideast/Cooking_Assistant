@@ -49,7 +49,7 @@ test("browser microphone frames reach scripted recognition and drive dictation",
     await expect(page).toHaveURL(/\/drafts\/\d+$/);
     const queued = await page.request.post("/api/dev/voice-script", {
       headers: writeHeaders,
-      data: { phrases: ["add two cloves of garlic"] },
+      data: { phrases: ["Hey Chef, add two cloves of garlic"] },
     });
     expect(queued.ok()).toBeTruthy();
     await page.getByRole("button", { name: "Start listening" }).click();
@@ -78,6 +78,45 @@ test("cooking by typing still works when microphone permission is denied", async
   await expect(page.getByRole("group", { name: "Step controls" })).toBeVisible();
 });
 
+test("Hey Chef gates speech and navigates from home through shopping to cooking", async ({ baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== "phone", "The same microphone transport is used on all screen sizes.");
+  const directory = await mkdtemp(join(tmpdir(), "cooking-home-mic-"));
+  const microphone = join(directory, "utterance.wav");
+  await writeFile(microphone, microphoneWave());
+  const browser = await chromium.launch({ args: [
+    "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+    `--use-file-for-fake-audio-capture=${microphone}`,
+  ] });
+  try {
+    const context = await browser.newContext({ baseURL, permissions: ["microphone"], viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await account(page.request, true);
+    const queued = await page.request.post("/api/dev/voice-script", {
+      headers: writeHeaders, data: { phrases: [
+        "find me a recipe for jeera rice", "हे शेफ़", "pantry खोलो", "Hey Chef, shopping list खोलो",
+        "Hey Chef, add tomatoes to my shopping list", "Hey Chef, focus Add an item", "Hey Chef, type lemons",
+        "Hey Chef, press Enter", "Hey Chef, find me a recipe for jeera rice", "Hey Chef, click Start cooking",
+      ] },
+    });
+    expect(queued.ok()).toBeTruthy();
+    await page.goto("/");
+    await expect(page.getByRole("textbox", { name: "Type to the assistant" })).toBeVisible();
+    await page.getByRole("button", { name: "Turn microphone on", exact: true }).click();
+    await expect(page).toHaveURL(/\/pantry$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/shopping$/);
+    await expect(page.getByText("tomatoes", { exact: true })).toBeVisible();
+    await expect(page.getByText("lemons", { exact: true })).toBeVisible({ timeout: 12_000 });
+    await expect(page).toHaveURL(/\/cook\/\d+$/);
+    await expect(page.getByRole("heading", { name: "Jeera Rice" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Step controls" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Turn microphone off", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Turn microphone off", exact: true }).click();
+  } finally {
+    await browser.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("guided setup accepts microphone answers and saves after confirmation", async ({ baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== "phone", "Checks the onboarding controls at phone size and the shared audio transport.");
   const directory = await mkdtemp(join(tmpdir(), "cooking-setup-mic-"));
@@ -99,7 +138,7 @@ test("guided setup accepts microphone answers and saves after confirmation", asy
     await page.getByRole("link", { name: "Set up by talking or with guided questions" }).click();
     await page.getByRole("switch", { name: "Use voice" }).click();
     const queued = await page.request.post("/api/dev/voice-script", {
-      headers: writeHeaders, data: { phrases: ["Nisha", "Sesame"] },
+      headers: writeHeaders, data: { phrases: ["Hey Chef, Nisha", "Sesame"] },
     });
     expect(queued.ok()).toBeTruthy();
     await page.getByRole("button", { name: "Set up by talking" }).click();

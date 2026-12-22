@@ -82,6 +82,13 @@ def match_expression(terms: Sequence[str]) -> str:
     return " OR ".join(parts)
 
 
+def database_search_query(db: Database, terms: Sequence[str]) -> str:
+    if not db.postgres:
+        return match_expression(terms)
+    tokens = ["".join(ch for ch in term if ch.isalnum()) for term in terms]
+    return " | ".join(f"'{token}'" + (":*" if len(token) >= 4 else "") for token in tokens if token)
+
+
 def _hit(row: sqlite3.Row) -> dict[str, Any]:
     kind = row["kind"]
     number = int(row["number"]) if kind in ("step", "prep") else None
@@ -100,17 +107,26 @@ def search_chunks(db: Database, owner_id: int, query: str, limit: int = 8, recip
     ``terms`` replaces the words taken from ``query`` (used after a recipe's own
     title words have been taken out of a question).
     """
-    expr = match_expression(query_terms(query) if terms is None else terms)
+    expr = database_search_query(db, query_terms(query) if terms is None else terms)
     if not expr:
         return []
     ids = list(recipe_ids) if recipe_ids is not None else []
     if recipe_id is not None:
         ids.append(recipe_id)
-    sql = ("SELECT recipe_chunks.recipe_id AS recipe_id, r.title AS title, recipe_chunks.kind AS kind, "
-           "recipe_chunks.number AS number, recipe_chunks.text AS text, "
-           "snippet(recipe_chunks, 0, '', '', '…', 18) AS snippet, bm25(recipe_chunks) AS rank "
-           "FROM recipe_chunks JOIN recipes r ON r.id = recipe_chunks.recipe_id AND r.owner_id = recipe_chunks.owner_id "
-           "WHERE recipe_chunks MATCH ? AND recipe_chunks.owner_id = ? AND r.owner_id = ?")
+    fields = ("SELECT recipe_chunks.recipe_id AS recipe_id, r.title AS title, recipe_chunks.kind AS kind, "
+              "recipe_chunks.number AS number, recipe_chunks.text AS text, ")
+    source = ("FROM recipe_chunks JOIN recipes r ON r.id = recipe_chunks.recipe_id "
+              "AND r.owner_id = recipe_chunks.owner_id ")
+    if db.postgres:
+        sql = ("WITH search AS (SELECT to_tsquery('english', ?) AS query) " + fields
+               + "ts_headline('english', recipe_chunks.text, search.query, "
+               "'MaxWords=18, MinWords=8, StartSel=\"\", StopSel=\"\"') AS snippet, "
+               "-ts_rank_cd(recipe_chunks.search_text, search.query, 32) AS rank " + source
+               + "CROSS JOIN search WHERE recipe_chunks.search_text @@ search.query ")
+    else:
+        sql = (fields + "snippet(recipe_chunks, 0, '', '', '…', 18) AS snippet, bm25(recipe_chunks) AS rank "
+               + source + "WHERE recipe_chunks MATCH ? ")
+    sql += "AND recipe_chunks.owner_id = ? AND r.owner_id = ?"
     params: list[Any] = [expr, owner_id, owner_id]
     if ids:
         sql += f" AND recipe_chunks.recipe_id IN ({','.join('?' * len(ids))})"
@@ -395,13 +411,20 @@ async def answer_question(db: Database, owner_id: int, question: str, providers,
 # ------------------------------------------------------------------ routes
 def community_chunks(db: Database, question: str) -> list[dict]:
     terms = query_terms(question)
-    expression = match_expression(terms)
+    expression = database_search_query(db, terms)
     if not expression:
         return []
     base = ("SELECT p.id AS post_id, r.title, c.kind, c.number, c.text FROM community_chunks c "
-            "JOIN community_posts p ON p.id = c.post_id JOIN community_revisions r ON r.id = p.revision_id "
-            "WHERE community_chunks MATCH ? AND p.published = 1 AND c.kind != 'tags'")
-    candidates = db.all(base + " AND c.kind = 'title' ORDER BY bm25(community_chunks) LIMIT 40", (expression,))
+            "JOIN community_posts p ON p.id = c.post_id JOIN community_revisions r ON r.id = p.revision_id ")
+    if db.postgres:
+        base = ("WITH search AS (SELECT to_tsquery('english', ?) AS query) " + base
+                + "CROSS JOIN search WHERE c.search_text @@ search.query ")
+        order = " ORDER BY ts_rank_cd(c.search_text, search.query, 32) DESC"
+    else:
+        base += "WHERE community_chunks MATCH ? "
+        order = " ORDER BY bm25(community_chunks)"
+    base += "AND p.published = 1 AND c.kind != 'tags'"
+    candidates = db.all(base + " AND c.kind = 'title'" + order + " LIMIT 40", (expression,))
     tokens = _tokens(question)
     named = [(row["post_id"], words) for row in candidates if (words := title_words_in(row["title"], tokens))]
     args: list[Any] = [expression]
@@ -410,8 +433,8 @@ def community_chunks(db: Database, question: str) -> list[dict]:
         strongest = [(pid, words) for pid, words in named if len(words) == longest]
         terms = _terms_without(question, [word for _, words in strongest for word in words]) or terms
         base += f" AND p.id IN ({','.join('?' for _ in strongest)})"
-        args = [match_expression(terms), *(pid for pid, _ in strongest)]
-    rows = db.all(base + " ORDER BY bm25(community_chunks) LIMIT 20", tuple(args))
+        args = [database_search_query(db, terms), *(pid for pid, _ in strongest)]
+    rows = db.all(base + order + " LIMIT 20", tuple(args))
     chunks = [dict(row) | {"number": row["number"] or None} for row in rows]
     return _prefer_ingredients(question, _relevant(chunks, terms))[:TOP_CHUNKS]
 

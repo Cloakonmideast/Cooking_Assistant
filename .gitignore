@@ -10,3 +10,13 @@ metrics.jsonl
 bench/results.json
 docs/
 tests/
+
+# AI prompts, plans and design-tool notes (kept locally)
+CLAUDE_BUILD_PROMPT.md
+CODEX_HANDOFF.md
+COMMUNITY_PLAN.md
+IMPLEMENTATION_PLAN.md
+PRODUCT.md
+DESIGN.md
+.impeccable/
+.superpowers/

@@ -83,6 +83,7 @@
 }
 .stepItem[data-current] .stepNo {
   background: var(--turmeric-400);
+  color: var(--on-accent);
 }
 .stepBody {
   display: flex;

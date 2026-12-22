@@ -18,6 +18,7 @@ from cooking_agent.recipe import Step, format_minutes, parse_ingredient_line
 from cooking_agent.state import Awaiting, CookingPhase, InvalidTransition
 from cooking_agent.tools import READY_QUESTION, STEP_TOOLS, NoArgs, SubstituteArgs, Tool, ToolBox
 
+from ..profiles import load_profile
 from .session import WebCookingSession, WebDraft
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -160,6 +161,8 @@ class WebToolBox(ToolBox):
                  "notes) to answer a question about them.", SearchMineArgs, self._search_mine),
             Tool("search_community_recipes", "Search published recipes when the cook explicitly asks to search the community.",
                  SearchMineArgs, self._search_community),
+            Tool("list_pantry", "Read the cook's saved pantry staples from their profile.", NoArgs,
+                 w(lambda _: {"items": load_profile(self.kitchen.db, self.kitchen.user_id).pantry})),
             Tool("adjust_timer", "Pause or resume a timer, or add the requested number of seconds to it.",
                  AdjustTimerArgs, w(self._adjust_timer)),
             Tool("check_ingredient", "Tick an ingredient in the checklist.", CheckArgs,
@@ -189,7 +192,7 @@ class WebToolBox(ToolBox):
     def specs_for(self, session) -> list[ToolSpec]:
         specs = [s for s in super().specs_for(session) if s.name not in TOUCH_TOOLS]
         names = {s.name for s in specs}
-        extra = {"search_my_recipes", "search_community_recipes", "adjust_timer"}
+        extra = {"search_my_recipes", "search_community_recipes", "adjust_timer", "list_pantry"}
         if session.recipe is not None:
             extra |= WEB_RECIPE_TOOLS
         specs += [self._tools[n].spec() for n in self._tools if n in extra and n not in names]

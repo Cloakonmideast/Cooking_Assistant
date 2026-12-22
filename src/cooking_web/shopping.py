@@ -135,10 +135,10 @@ def add_manual(db: Database, owner_id: int, text: str) -> dict:
     with db.tx() as c:
         cur = c.execute(
             "INSERT INTO shopping_items (owner_id, text, name, match_key, quantity, unit, base_quantity, checked, "
-            "source, user_edited, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'manual', 0, ?, ?)",
+            "source, user_edited, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'manual', 0, ?, ?) RETURNING id",
             (owner_id, text, ing.name, match_key(ing.name), ing.quantity, ing.unit, ing.quantity,
              _next_position(c, owner_id), time.time()))
-        new_id = int(cur.lastrowid)
+        new_id = cur.fetchone()["id"]
     return _items(db, owner_id, [new_id])[0]
 
 
@@ -180,10 +180,10 @@ def add_from_source(db: Database, owner_id: int, source: Source, servings: Optio
             cur = c.execute(
                 "INSERT INTO shopping_items (owner_id, text, name, match_key, quantity, unit, base_quantity, checked, "
                 "source, source_key, source_title, base_servings, servings, user_edited, position, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'recipe', ?, ?, ?, ?, 0, ?, ?)",
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 0, 'recipe', ?, ?, ?, ?, 0, ?, ?) RETURNING id",
                 (owner_id, r["text"], r["name"], k, r["quantity"], r["unit"], r["base_quantity"], source.key,
                  source.title, recipe.servings, servings, _next_position(c, owner_id), now))
-            touched.append(int(cur.lastrowid))
+            touched.append(cur.fetchone()["id"])
     return _items(db, owner_id, touched)
 
 
@@ -228,8 +228,11 @@ def refresh_source(db: Database, owner_id: int, key: str, servings: int) -> list
 
 
 def list_sources(db: Database, owner_id: int) -> list[dict]:
-    rows = db.all("SELECT source_key, source_title, servings, MIN(position) AS first FROM shopping_items "
-                  "WHERE owner_id = ? AND source_key IS NOT NULL GROUP BY source_key ORDER BY first", (owner_id,))
+    rows = db.all("SELECT source_key, source_title, servings FROM ("
+                  "SELECT source_key, source_title, servings, position, id, "
+                  "ROW_NUMBER() OVER (PARTITION BY source_key ORDER BY position, id) AS ordinal "
+                  "FROM shopping_items WHERE owner_id = ? AND source_key IS NOT NULL) AS sources "
+                  "WHERE ordinal = 1 ORDER BY position, id", (owner_id,))
     return [{"key": r["source_key"], "title": r["source_title"] or "", "servings": r["servings"] or 0} for r in rows]
 
 

@@ -9,7 +9,7 @@
   overflow: auto;
 }
 .dialog::backdrop {
-  background: rgb(28 34 32 / 0.45);
+  background: var(--backdrop);
 }
 .dialog[open] {
   animation: rise var(--dur) var(--ease);

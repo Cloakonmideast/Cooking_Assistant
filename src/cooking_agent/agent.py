@@ -293,7 +293,7 @@ class CookingAgent:
                 self.turn.to(TurnState.STOPPED)
 
     async def keep_warm(self) -> None:
-        """Ping the model so Ollama doesn't unload it during a long simmer
+        """Ping providers that support warmup during a long simmer
         (see ``keep_warm_due``). Failures are logged, never spoken. Returns at
         once if the LLM has no ``warmup`` or the interval is 0."""
         warmup = getattr(self.llm, "warmup", None)
@@ -316,7 +316,7 @@ class CookingAgent:
             try:
                 await warmup()
                 log.debug("keep-warm ping (%s)", ", ".join(n for n, _ in keys) or "interval")
-            except Exception as e:  # Ollama stopped, etc.: the next real turn says so
+            except Exception as e:
                 log.warning("keep-warm ping failed: %s: %s", type(e).__name__, e)
 
     def begin_setup(self) -> bool:
@@ -546,7 +546,7 @@ class CookingAgent:
         """Run an instant command's tools and speak a fixed reply; no LLM.
 
         Recorded in the history as plain text, valid for every provider; or,
-        for an LLM with ``tool_history`` (Ollama), shaped as if the model had
+        for an LLM with ``tool_history``, shaped as if the model had
         called the tool itself. A local model copies the history's pattern:
         with "next" -> "Step 1. ..." as plain text, qwen3 began writing
         "next_step" as words instead of calling it."""
@@ -598,8 +598,7 @@ class CookingAgent:
             if reply.text:
                 self.on_text("assistant", reply.text)
             if not calls and not reply.text.strip() and not all_results:
-                # Nothing at all: Ollama drops a call to a tool that doesn't exist (qwen3 tried
-                # "change_amount"), which left the cook in silence. Ask once more, then say so.
+                # If the provider dropped an invalid call, give it one more try before replying.
                 if not retried_empty:
                     retried_empty = True
                     log.warning("empty reply from the model; asking again")

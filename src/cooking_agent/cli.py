@@ -73,10 +73,10 @@ async def _warm_up_llm(llm) -> None:
     minute of silence. If it fails, the first turn says the AI is unreachable."""
     if not hasattr(llm, "warmup"):
         return
-    print("loading the AI model (the first time after starting Ollama can take a minute)...", flush=True)
+    print("loading the AI model...", flush=True)
     try:
         await llm.warmup()
-    except Exception as e:  # Ollama not running, model not downloaded, ...
+    except Exception as e:
         print(f"could not load the AI model: {type(e).__name__}: {e}. Everyday commands still work; "
               f"check it with cooking-agent diagnose.", flush=True)
 
@@ -303,7 +303,7 @@ async def _diagnose(args: argparse.Namespace) -> int:
         ok &= good
         print(f"[{'ok' if good else 'FAIL'}] {name}: {detail}")
 
-    for key in ("GEMINI_API_KEY", "DEEPGRAM_API_KEY", "VOSK_MODEL_PATH"):
+    for key in ("GEMINI_API_KEY", "DEEPGRAM_API_KEY"):
         print(f"[info] {key}: {'set' if os.environ.get(key) else 'not set'}")
 
     try:

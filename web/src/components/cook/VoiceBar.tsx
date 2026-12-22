@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { BookOpenText, Ear, Mic, MicOff, MessageSquareText, Send, Square, Volume2, VolumeX, X } from "lucide-react";
 import { Button, IconButton, Input } from "../ui";
 import { shallowEqual, useKitchen, useKitchenActions, useVoice } from "../../kitchen";
-import { useCook } from "./context";
 import styles from "./VoiceBar.module.css";
 
 const TURN_LABEL = { idle: "", listening: "Listening", thinking: "Thinking", speaking: "Speaking" } as const;
@@ -11,10 +10,13 @@ const TURN_LABEL = { idle: "", listening: "Listening", thinking: "Thinking", spe
  * Always at the bottom: mic, what the app heard and said, stop/mute, and a typed box. Everything
  * the voice can do has a button or the box here.
  */
-export function VoiceBar() {
+export function VoiceBar({ example, listeningHint, onResumeReading }: {
+  example: string;
+  listeningHint: string;
+  onResumeReading?: () => void;
+}) {
   const voice = useVoice();
   const actions = useKitchenActions();
-  const { run } = useCook();
   const { partial, lastSegment, turnState, reading, transcript } = useKitchen(
     (s) => ({ partial: s.partial, lastSegment: s.lastSegment, turnState: s.turnState, reading: s.reading, transcript: s.transcript }),
     shallowEqual,
@@ -26,7 +28,7 @@ export function VoiceBar() {
   const starting = voice.mic === "starting";
   const turn = TURN_LABEL[turnState];
   const line = partial ? partial : (lastSegment?.text ?? "");
-  const hint = listening ? "Listening. Say next, repeat, or ask about the dish." : "Microphone is off. Tap it to talk, or type below.";
+  const hint = listening ? `Say “Hey Chef” to activate. ${listeningHint}` : "Turn on the mic to talk to Chef, or type below.";
   const error = voice.error ?? (voice.supported ? null : "Voice needs a secure page (https). You can still type or tap.");
 
   function submit(e: FormEvent) {
@@ -86,10 +88,10 @@ export function VoiceBar() {
               Tap to hear
             </Button>
           )}
-          {reading && (
+          {reading && onResumeReading && (
             <Button
               icon={<BookOpenText size={20} strokeWidth={1.75} aria-hidden="true" />}
-              onClick={() => void run("resume_reading")}
+              onClick={onResumeReading}
               aria-label={`Carry on reading ${reading.label}`}
             >
               Carry on reading
@@ -111,7 +113,7 @@ export function VoiceBar() {
         <Input
           className={styles.input}
           aria-label="Type to the assistant"
-          placeholder="Type, like “next”"
+          placeholder={example}
           value={text}
           onChange={(e) => setText(e.target.value)}
           autoComplete="off"

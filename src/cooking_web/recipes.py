@@ -84,10 +84,10 @@ def create_recipe(db: Database, owner_id: int, recipe: Recipe, source_kind: str,
                 return int(hit["id"]), False
         data = recipe.model_dump_json()
         cur = c.execute("INSERT INTO recipes (owner_id, title, data, version, source_kind, source_ref, notes, save_key, "
-                        "created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)",
+                        "created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?) RETURNING id",
                         (owner_id, recipe.title, data, source_kind, jdumps(source_ref) if source_ref else None,
                          notes, save_key, now, now))
-        rid = int(cur.lastrowid)
+        rid = cur.fetchone()["id"]
         c.execute("INSERT INTO recipe_versions (recipe_id, version, data, created_at) VALUES (?, 1, ?, ?)",
                   (rid, data, now))
         index_recipe(c, owner_id, rid, recipe, notes)
@@ -166,9 +166,9 @@ def delete_recipe(db: Database, owner_id: int, recipe_id: int) -> None:
 
 
 def save_snapshot(db: Database, owner_id: int, recipe: Recipe, request: str = "") -> int:
-    cur = db.run("INSERT INTO generated_snapshots (owner_id, data, request, created_at) VALUES (?, ?, ?, ?)",
+    row = db.one("INSERT INTO generated_snapshots (owner_id, data, request, created_at) VALUES (?, ?, ?, ?) RETURNING id",
                  (owner_id, recipe.model_dump_json(), request, time.time()))
-    return int(cur.lastrowid)
+    return row["id"]
 
 
 def get_snapshot(db: Database, owner_id: int, snapshot_id: int) -> Optional[Recipe]:
@@ -191,7 +191,7 @@ class UserRecipeStore:
         return saved
 
     def all(self) -> list[SavedRecipe]:
-        rows = self.db.all("SELECT * FROM recipes WHERE owner_id = ? ORDER BY title COLLATE NOCASE", (self.owner_id,))
+        rows = self.db.all("SELECT * FROM recipes WHERE owner_id = ? ORDER BY lower(title)", (self.owner_id,))
         return [self._saved(_row(r)) for r in rows]
 
     def __len__(self) -> int:

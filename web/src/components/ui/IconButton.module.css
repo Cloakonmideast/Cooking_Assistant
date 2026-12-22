@@ -37,9 +37,13 @@
 }
 .primary {
   background: var(--turmeric-400);
+  color: var(--on-accent);
 }
 .primary:hover:not(:disabled) {
-  background: #e5a91b;
+  background: var(--turmeric-hover);
+}
+.primary:active:not(:disabled) {
+  background: var(--turmeric-pressed);
 }
 .danger {
   color: var(--chilli-600);

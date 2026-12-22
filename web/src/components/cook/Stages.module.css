@@ -51,7 +51,7 @@
   padding: 0 var(--space-4);
   border-radius: 999px;
   background: var(--turmeric-400);
-  color: var(--ink);
+  color: var(--on-accent);
   font-size: var(--text-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { AuthProvider, PublicOnly, RequireOnboarded, RequireSignedIn } from "./auth";
 import { ToastProvider } from "./components/ui";
+import { ChefVoice } from "./components/ChefVoice";
 import { ShellLayout } from "./layout/AppShell";
 import { KitchenTimers } from "./layout/KitchenTimers";
 import Ask from "./pages/Ask";
@@ -70,6 +71,7 @@ export function App() {
                 </Route>
               </Route>
             </Routes>
+            <ChefVoice />
           </KitchenTimers>
         </ToastProvider>
       </AuthProvider>

@@ -41,11 +41,16 @@ class VoiceScript(BaseModel):
     phrases: list[str] = Field(max_length=50)
 
 
+def database_for(settings: WebSettings) -> Database:
+    if settings.database_url:
+        from .postgres import PostgresDatabase
+
+        return PostgresDatabase(settings.database_url)
+    return Database(settings.db_path)
+
+
 def open_database(settings: WebSettings) -> Database:
-    path = Path(settings.db_path).expanduser()
-    if str(settings.db_path) != ":memory:":
-        path.parent.mkdir(parents=True, exist_ok=True)
-    db = Database(path if str(settings.db_path) != ":memory:" else ":memory:")
+    db = database_for(settings)
     applied = db.migrate()
     if applied:
         log.info("applied migrations: %s", ", ".join(applied))
@@ -55,6 +60,7 @@ def open_database(settings: WebSettings) -> Database:
 def create_app(settings: Optional[WebSettings] = None, providers: Optional[ProviderSet] = None,
                db: Optional[Database] = None) -> FastAPI:
     settings = settings or WebSettings.from_env()
+    owns_db = db is None
     db = db or open_database(settings)
     providers = providers or build_providers(settings)
     state = AppState(settings=settings, db=db, providers=providers)
@@ -71,6 +77,8 @@ def create_app(settings: Optional[WebSettings] = None, providers: Optional[Provi
             yield
         finally:
             await state.kitchens.close()
+            if owns_db:
+                db.close()
 
     app = FastAPI(title="Cooking Assistant", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.cooking = state
@@ -149,15 +157,32 @@ def main(argv: Optional[list[str]] = None) -> None:
     sp.add_argument("--port", type=int, default=int(os.environ.get("WEB_PORT", "8000")))
     sp.add_argument("--mode", choices=["scripted", "live"], help="override WEB_MODE")
     sub.add_parser("migrate", help="apply database migrations and exit")
+    copy = sub.add_parser("copy-sqlite-to-postgres", help="copy the SQLite web database to an empty Postgres schema")
+    copy.add_argument("--source", type=Path, help="SQLite source file (defaults to WEB_DB)")
     args = p.parse_args(argv)
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     settings = WebSettings.from_env()
     if args.cmd == "migrate":
-        db = Database(Path(settings.db_path).expanduser())
-        done = db.migrate()
-        print(f"{settings.db_path}: applied {', '.join(done) if done else 'nothing (up to date)'}; "
-              f"at {max(db.applied_migrations(), default=0)}")
+        with contextlib.closing(database_for(settings)) as db:
+            done = db.migrate()
+            name = "Postgres" if db.postgres else settings.db_path
+            print(f"{name}: applied {', '.join(done) if done else 'nothing (up to date)'}; "
+                  f"at {max(db.applied_migrations(), default=0)}")
+        return
+    if args.cmd == "copy-sqlite-to-postgres":
+        if not settings.database_url:
+            p.error("Set WEB_DATABASE_URL to the Postgres connection string before copying.")
+        from .migrate_postgres import copy_sqlite
+        from .postgres import PostgresDatabase
+
+        source = args.source or Path(settings.db_path)
+        with contextlib.closing(PostgresDatabase(settings.database_url)) as db:
+            db.migrate()
+            counts = copy_sqlite(source, db)
+        print(f"Copied and verified {sum(counts.values())} rows across {len(counts)} tables.")
+        for table, count in counts.items():
+            print(f"  {table}: {count}")
         return
     if args.mode:
         settings.mode = args.mode

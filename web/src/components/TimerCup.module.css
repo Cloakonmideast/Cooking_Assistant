@@ -174,14 +174,14 @@
 
 .cup .doneBtn {
   background: var(--chilli-600);
-  color: var(--steel-0);
+  color: var(--on-accent);
   min-width: calc(var(--cup) * 0.8);
 }
 .cup .doneBtn:hover:not(:disabled) {
-  background: #9a2815;
+  background: var(--chilli-hover);
 }
 .cup .doneBtn:active:not(:disabled) {
-  background: #861f0e;
+  background: var(--chilli-pressed);
 }
 
 /* ---- dock */

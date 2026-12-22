@@ -34,11 +34,10 @@ export function GuidedProfileSetup({ setup, consent, voiceAvailable, disabled, u
   const input = useRef<HTMLInputElement>(null);
   const active = setup && !setup.done ? setup : null;
 
-  useEffect(() => () => stopListening(), [stopListening]);
   useEffect(() => {
     if (setup?.done && savedEvent.current !== setup) {
       savedEvent.current = setup;
-      stopListening();
+      if (!setup.pending_profile.voice_consent) stopListening();
       onSaved(setup.pending_profile);
     }
   }, [setup, stopListening, onSaved]);
@@ -104,7 +103,7 @@ export function GuidedProfileSetup({ setup, consent, voiceAvailable, disabled, u
       <div className={styles.prompt}>
         <p role="status" aria-live="polite">{active.reply ?? active.question}</p>
         {partial && <p className={styles.partial}>Hearing: {partial}</p>}
-        {voice.listening && <p className={styles.partial}>Microphone is on.</p>}
+        {voice.listening && <p className={styles.partial}>Answer when Chef finishes speaking. Say “Hey Chef” if you need more time.</p>}
         {(error ?? serverError?.message) && <Banner tone="danger">{error ?? serverError?.message}</Banner>}
         {voice.error && <Banner tone="warning">{voice.error}</Banner>}
         {!ready && <Banner tone="warning">Reconnecting. Your answers are saved as a draft.</Banner>}

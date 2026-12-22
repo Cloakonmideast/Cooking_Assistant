@@ -1,7 +1,6 @@
 import { MicCapture, describeMicError, micError } from "./mic";
 import { unlockAudio } from "./player";
 import { type KitchenStore, getKitchen } from "./store";
-import { EnergyVad } from "./vad";
 
 /**
  * The microphone session for this tab: capture -> socket, plus barge-in.
@@ -9,7 +8,6 @@ import { EnergyVad } from "./vad";
  */
 export class VoiceController {
   private mic: MicCapture | null = null;
-  private readonly vad = new EnergyVad();
   private streaming = false;
   private token = 0;
 
@@ -46,7 +44,6 @@ export class VoiceController {
     const mic = new MicCapture();
     this.mic = mic;
     this.streaming = false;
-    this.vad.reset();
     try {
       await mic.start(
         (frame) => this.onFrame(frame),
@@ -69,7 +66,7 @@ export class VoiceController {
       }
       return false;
     }
-    k.socket.send({ type: "voice_start", sample_rate: 16000 });
+    k.socket.send({ type: "voice_start", sample_rate: 16000, chef: true });
     this.streaming = true;
     k.setState({ mic: "on" });
     return true;
@@ -92,9 +89,6 @@ export class VoiceController {
     if (!this.streaming) return;
     const k = this.kitchen;
     k.socket.sendBinary(frame);
-    // Barge-in: speech over the assistant's voice stops it, here and at the server.
-    const speechOverAudio = this.vad.push(new Int16Array(frame), k.player.isPlaying && !k.getState().muted);
-    if (speechOverAudio) k.interrupt();
   }
 }
 
