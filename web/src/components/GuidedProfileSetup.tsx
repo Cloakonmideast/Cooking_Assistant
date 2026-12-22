@@ -103,7 +103,7 @@ export function GuidedProfileSetup({ setup, consent, voiceAvailable, disabled, u
       <div className={styles.prompt}>
         <p role="status" aria-live="polite">{active.reply ?? active.question}</p>
         {partial && <p className={styles.partial}>Hearing: {partial}</p>}
-        {voice.listening && <p className={styles.partial}>Say “Hey Chef” before your answer.</p>}
+        {voice.listening && <p className={styles.partial}>Answer when Chef finishes speaking. Say “Hey Chef” if you need more time.</p>}
         {(error ?? serverError?.message) && <Banner tone="danger">{error ?? serverError?.message}</Banner>}
         {voice.error && <Banner tone="warning">{voice.error}</Banner>}
         {!ready && <Banner tone="warning">Reconnecting. Your answers are saved as a draft.</Banner>}

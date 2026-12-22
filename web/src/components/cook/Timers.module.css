@@ -41,13 +41,15 @@
   min-width: 128px;
   background: var(--chilli-600);
   border-color: var(--chilli-600);
-  color: var(--steel-0);
+  color: var(--on-accent);
 }
 .alerts .doneBtn:hover:not(:disabled) {
-  background: #9a2815;
+  background: var(--chilli-hover);
+  border-color: var(--chilli-hover);
 }
 .alerts .doneBtn:active:not(:disabled) {
-  background: #861f0e;
+  background: var(--chilli-pressed);
+  border-color: var(--chilli-pressed);
 }
 @media (max-width: 599px) {
   .alert {

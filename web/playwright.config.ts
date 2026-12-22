@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: {
     cwd: root,
     command: `.venv\\Scripts\\python.exe -m cooking_web.app serve --mode scripted --port ${port}`,
-    env: { WEB_DB: testDatabase, WEB_STATIC_DIR: join(root, "web", "dist"), COOKIE_SECURE: "false" },
+    env: { WEB_DB: testDatabase, WEB_DATABASE_URL: "", WEB_STATIC_DIR: join(root, "web", "dist"), COOKIE_SECURE: "false" },
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 30_000,

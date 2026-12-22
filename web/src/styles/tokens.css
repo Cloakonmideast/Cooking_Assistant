@@ -1,31 +1,37 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   /* Ground and steel */
-  --steel-0: #fbfbfa;
-  --steel-50: #f1f2f0;
-  --steel-100: #e4e6e3;
-  --steel-200: #cdd1cd;
-  --steel-400: #8f9692;
-  --steel-600: #59615d;
-  --ink: #1c2220;
+  --steel-0: #202423;
+  --steel-50: #151817;
+  --steel-100: #292e2c;
+  --steel-200: #3b423f;
+  --steel-400: #848f8a;
+  --steel-600: #b6c1bc;
+  --ink: #edf1ee;
+  --on-accent: #211b12;
 
   /* Turmeric: the one active thing */
-  --turmeric-100: #fcefc7;
+  --turmeric-100: #392c18;
   --turmeric-400: #f0b72f;
-  --turmeric-500: #a06e00; /* focus ring; 3:1+ on every steel layer */
-  --turmeric-700: #7a4f00;
+  --turmeric-hover: #f6c454;
+  --turmeric-pressed: #dfa522;
+  --turmeric-500: #ffd479; /* Focus ring for dark steel layers */
+  --turmeric-700: #f5cd82;
 
   /* Chilli: expiry, conflicts, destructive */
-  --chilli-100: #fbe2dc;
-  --chilli-600: #b3301c;
+  --chilli-100: #402923;
+  --chilli-tint-pressed: #51322c;
+  --chilli-600: #ffa494;
+  --chilli-hover: #ffb7aa;
+  --chilli-pressed: #f18e7c;
 
   /* Cardamom: done, checked, saved */
-  --cardamom-100: #e3eeda;
-  --cardamom-700: #3f6b2e;
+  --cardamom-100: #263725;
+  --cardamom-700: #b1d99e;
 
   /* Cumin: quiet labels */
-  --cumin-700: #6a4b33;
+  --cumin-700: #d3b499;
 
   /* Roles */
   --bg: var(--steel-50);
@@ -35,7 +41,7 @@
   --text: var(--ink);
   --text-2: var(--steel-600);
   --focus: var(--turmeric-500);
-  --control-border: var(--steel-600);
+  --control-border: var(--steel-400);
 
   /* Type */
   --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -60,7 +66,8 @@
   /* Shape */
   --radius-panel: 12px;
   --radius-control: 10px;
-  --shadow-float: 0 2px 6px rgb(28 34 32 / 0.08), 0 8px 24px rgb(28 34 32 / 0.08);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.24), 0 8px 24px rgb(0 0 0 / 0.32);
+  --backdrop: rgb(0 0 0 / 0.65);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

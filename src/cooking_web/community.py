@@ -96,18 +96,20 @@ def _photo(file: UploadFile | None) -> bytes | None:
 @router.get("/posts")
 def directory(q: str = Query(default="", max_length=200), tag: str = Query(default="", max_length=30),
               page: int = Query(default=1, ge=1, le=1000), st: AppState = Depends(get_state)) -> dict:
-    from .rag import match_expression, query_terms
+    from .rag import database_search_query, query_terms
 
     sql = PUBLIC_SELECT + "WHERE p.published = 1"
     params: list = []
     if q.strip():
-        match = match_expression(query_terms(q))
+        match = database_search_query(st.db, query_terms(q))
         if not match:
             return {"posts": [], "has_more": False}
-        sql += " AND p.id IN (SELECT post_id FROM community_chunks WHERE community_chunks MATCH ?)"
+        predicate = "search_text @@ to_tsquery('english', ?)" if st.db.postgres else "community_chunks MATCH ?"
+        sql += f" AND p.id IN (SELECT post_id FROM community_chunks WHERE {predicate})"
         params.append(match)
     if tag.strip():
-        sql += " AND EXISTS (SELECT 1 FROM json_each(r.tags) WHERE value = ?)"
+        tags = "jsonb_array_elements_text(r.tags::jsonb)" if st.db.postgres else "json_each(r.tags)"
+        sql += f" AND EXISTS (SELECT 1 FROM {tags} WHERE value = ?)"
         params.append(" ".join(tag.lower().split()))
     rows = st.db.all(sql + " ORDER BY p.updated_at DESC, p.id DESC LIMIT ? OFFSET ?",
                      (*params, PAGE + 1, (page - 1) * PAGE))
@@ -199,12 +201,13 @@ def publish(recipe_id: int, version: int = Form(ge=1), public_author: str = Form
             return {"id": old["id"], "revision": old["number"]}
         now = time.time()
         post_id = old["id"] if old else conn.execute(
-            "INSERT INTO community_posts(owner_id, source_recipe_id, updated_at) VALUES (?, ?, ?)",
-            (uid, recipe_id, now)).lastrowid
+            "INSERT INTO community_posts(owner_id, source_recipe_id, updated_at) VALUES (?, ?, ?) RETURNING id",
+            (uid, recipe_id, now)).fetchone()["id"]
         revision = old["number"] + 1 if old else 1
         revision_id = conn.execute("INSERT INTO community_revisions(post_id, number, title, data, author, attribution, tags, photo) "
-                                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                                   (post_id, revision, stored.recipe.title, data, public_author, attribution, encoded_tags, image)).lastrowid
+                                   "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id",
+                                   (post_id, revision, stored.recipe.title, data, public_author, attribution, encoded_tags, image)
+                                   ).fetchone()["id"]
         conn.execute("UPDATE community_posts SET revision_id = ?, published = 1, updated_at = ? WHERE id = ?",
                      (revision_id, now, post_id))
         conn.execute("DELETE FROM community_chunks WHERE post_id = ?", (post_id,))
@@ -266,7 +269,7 @@ def react(post_id: int, body: ReactionIn, uid: int = Depends(current_user), st: 
             raise HTTPException(422, "Mark the recipe as made before leaving a like.")
         conn.execute("INSERT INTO community_reactions(post_id, user_id, made, liked) VALUES (?, ?, ?, ?) "
                      "ON CONFLICT(post_id, user_id) DO UPDATE SET made = excluded.made, liked = excluded.liked",
-                     (post_id, uid, body.made, body.liked))
+                     (post_id, uid, int(body.made), int(body.liked)))
     return Response(status_code=204)
 
 
@@ -283,8 +286,8 @@ def comment(post_id: int, body: CommentIn, uid: int = Depends(current_user), st:
     with st.db.tx() as conn:
         public_post(st.db, post_id)
         author = conn.execute("SELECT display_name FROM users WHERE id = ?", (uid,)).fetchone()["display_name"]
-        cid = conn.execute("INSERT INTO community_comments(post_id, user_id, author, body, created_at) VALUES (?, ?, ?, ?, ?)",
-                           (post_id, uid, author, body.body, time.time())).lastrowid
+        cid = conn.execute("INSERT INTO community_comments(post_id, user_id, author, body, created_at) "
+                           "VALUES (?, ?, ?, ?, ?) RETURNING id", (post_id, uid, author, body.body, time.time())).fetchone()["id"]
         return _comment(_require_comment(st.db, post_id, cid), uid)
 
 
@@ -312,7 +315,8 @@ def report(post_id: int, comment_id: int, body: ReportIn, uid: int = Depends(cur
         row = _require_comment(st.db, post_id, comment_id)
         if row["user_id"] == uid:
             raise HTTPException(422, "You can delete your own comment.")
-        conn.execute("INSERT OR IGNORE INTO community_reports(comment_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)",
+        conn.execute("INSERT INTO community_reports(comment_id, user_id, reason, created_at) VALUES (?, ?, ?, ?) "
+                     "ON CONFLICT (comment_id, user_id) DO NOTHING",
                      (comment_id, uid, body.reason, time.time()))
     return Response(status_code=204)
 

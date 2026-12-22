@@ -85,9 +85,9 @@ def create_user(st: AppState, email: str, password: str, display_name: str = "")
     with st.db.tx() as c:
         if c.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
             raise HTTPException(409, "An account with that email already exists. Sign in instead.")
-        cur = c.execute("INSERT INTO users (email, password_hash, display_name, created_at) VALUES (?, ?, ?, ?)",
+        cur = c.execute("INSERT INTO users (email, password_hash, display_name, created_at) VALUES (?, ?, ?, ?) RETURNING id",
                         (email, hash_password(password), display_name.strip() or email.split("@")[0], now))
-        uid = int(cur.lastrowid)
+        uid = cur.fetchone()["id"]
         c.execute("INSERT INTO profiles (user_id, updated_at) VALUES (?, ?)", (uid, now))
     return uid
 

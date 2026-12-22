@@ -55,55 +55,21 @@ again in every new terminal before using `cooking-agent`.
 Copy the template and fill it in (`copy .env.example .env` on Windows,
 `cp .env.example .env` elsewhere):
 
-* No key is needed for the AI itself: by default it runs on your computer
-  through Ollama (next section).
+* `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` enable the default AI provider,
+  Cloudflare Workers AI. See the [Workers AI setup](#cloudflare-workers-ai).
 * `GEMINI_API_KEY` (**optional, recommended for importing recipes**): used
   to read recipe photos, PDFs and recordings, and to transcribe videos when
   there is no Deepgram key. Free key at <https://aistudio.google.com/apikey>.
   To use Gemini for the conversation too, set `LLM_PROVIDER=gemini`.
-* `DEEPGRAM_API_KEY` (**optional**): fast, accurate speech in and out.
+* `DEEPGRAM_API_KEY` (**required for microphone input**): speech recognition and spoken replies.
   Sign up at <https://console.deepgram.com>; new accounts get free credit.
 
 `.env` is git-ignored; never commit it.
 
-### Local AI with Ollama
+### Optional system voice for typed sessions
 
-The assistant's AI runs locally with [Ollama](https://ollama.com): free, no
-rate limits, and it works without internet once the model is downloaded.
-A graphics card with 8 GB of memory runs a 7–9B model comfortably.
-
-```powershell
-winget install Ollama.Ollama      # Windows; on macOS/Linux see ollama.com/download
-ollama pull qwen3:8b              # about 5 GB, once
-```
-
-Ollama runs in the background after install. `cooking-agent diagnose` checks
-it. To use another model: `ollama pull <model>` and set `OLLAMA_MODEL` in
-`.env`.
-
-While the assistant is running it keeps the model loaded, so the answer
-after a long simmer isn't a cold start: it pings the model every 15 minutes
-of quiet and again about a minute before each timer ends. The model's graphics
-memory (about 6 GB) stays in use until you quit the assistant; Ollama frees
-it 30 minutes later.
-
-### 3. Speech without Deepgram (optional, offline)
-
-Without a Deepgram key the voice mode uses free offline speech: Vosk to hear
-you and your computer's own voice (pyttsx3) to talk. Slower and less accurate,
-but no account needed.
-
-```bash
-pip install -e ".[offline]"
-```
-
-Then download and unzip a Vosk model, e.g.
-[vosk-model-small-en-us-0.15](https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip)
-(about 40 MB), and point `.env` at the unzipped folder:
-
-```
-VOSK_MODEL_PATH=C:\Users\you\.cooking-agent\models\vosk-model-small-en-us-0.15
-```
+Microphone input uses Deepgram. To use your system voice for spoken replies,
+install the optional pyttsx3 dependency with `pip install -e ".[offline]"`.
 
 ## Running it
 
@@ -113,8 +79,8 @@ Go from simplest to full voice:
 |---|---|---|---|
 | 1 | `cooking-agent demo` | nothing | A scripted cooking session printed as `[you]` / `[assistant]` lines. Proves the install works. |
 | 2 | `cooking-agent diagnose` | `.env` | `[ok]` / `[FAIL]` for audio devices, mic level (speak when asked), speech in, speech out and the AI. Fix any `FAIL` before step 4. `--mic-seconds 0` skips the mic test. |
-| 3 | `cooking-agent chat` | Ollama + a model (or a Gemini key with `LLM_PROVIDER=gemini`) | Type to the real assistant. Try "find me a recipe for jeera rice for two", then "ready". Empty line quits. |
-| 4 | `cooking-agent run` | the AI as in step 3, plus a Deepgram key *or* the offline speech setup | Talk to it. Say "find me a recipe for fried rice". Ctrl+C quits. |
+| 3 | `cooking-agent chat` | Cloudflare Workers AI credentials or a Gemini key with `LLM_PROVIDER=gemini` | Type to the assistant. Try "find me a recipe for jeera rice for two", then "ready". Empty line quits. |
+| 4 | `cooking-agent run` | the AI as in step 3 and a Deepgram key | Talk to it. Say "find me a recipe for fried rice". Ctrl+C quits. |
 
 The first time you use `chat` or `run`, it asks about allergies, health
 conditions and diet before anything else. Answer, or say "none" or "skip".
@@ -128,8 +94,7 @@ speaking, and headphones keep it from hearing itself.
   3.11. Install 3.11 or newer and recreate `.venv`.
 * **`cooking-agent` is not recognised**: the virtual environment is not active
   (step 1), or `pip install -e .` was not run.
-* **`[FAIL] stt: VOSK_MODEL_PATH must point to...`**: no way to hear you yet.
-  Add `DEEPGRAM_API_KEY`, or do the offline setup (step 3).
+* **`[FAIL] stt: DEEPGRAM_API_KEY is not set`**: add the Deepgram key to `.env` for microphone input.
 * **Replies take many seconds**: check your connection. Time to first word is
   normally around a second; set `GEMINI_THINKING_LEVEL=low` in `.env` to speed
   the AI up further.
@@ -154,16 +119,20 @@ speaking, and headphones keep it from hearing itself.
 The agent talks to three small interfaces (`providers/base.py`), so each part
 can be swapped by writing one adapter.
 
-| Role | Default | Offline fallback |
+| Role | Default | Alternative |
 |---|---|---|
-| Speech-to-text | Deepgram Nova-3, streaming WebSocket with endpointing | Vosk (`VOSK_MODEL_PATH`) |
-| LLM | Local model through Ollama (`ollama`), streaming with tool calling | Gemini (`google-genai`) with `LLM_PROVIDER=gemini` |
+| Speech-to-text | Deepgram Nova-3, streaming WebSocket with endpointing | Typed input |
+| LLM | Cloudflare Workers AI, streaming with tool calling | Gemini (`google-genai`) with `LLM_PROVIDER=gemini` |
 | Text-to-speech | Deepgram Aura-2, streaming WebSocket, kept open across turns | pyttsx3 (OS voice) |
 
-With `STT_PROVIDER=auto` / `TTS_PROVIDER=auto` (the default) Deepgram is used
-when `DEEPGRAM_API_KEY` is set and the offline providers otherwise. For the
-offline ones: `pip install -e ".[offline]"`. All settings are listed in
-[`.env.example`](.env.example).
+Microphone input requires `DEEPGRAM_API_KEY`. With `TTS_PROVIDER=auto`, that key
+also enables Deepgram speech output. Settings are in [`.env.example`](.env.example).
+
+Chef uses Nova-3 multilingual with English and Hindi hints. `DEEPGRAM_STT_LANGUAGE=en`
+selects English-only transcription. In the web app, say “Hey Chef” or “हे शेफ”.
+Examples include “पाँच मिनट का timer लगाओ”, “अगला स्टेप”, “ingredients बताओ”,
+and “pantry खोलो”. Chef can accept “हाँ” within an open follow-up window.
+These aliases run the existing commands. Spoken replies use the configured TTS voice.
 
 ## Services and packages
 
@@ -171,7 +140,7 @@ offline ones: `pip install -e ".[offline]"`. All settings are listed in
 
 | Service | Used for | Sent | Needed? |
 |---|---|---|---|
-| Ollama (local, `http://localhost:11434`) | Understanding what you say, choosing actions, writing recipes (default) | Nothing leaves your computer | Yes, by default (or Gemini instead) |
+| Cloudflare Workers AI | Understanding what you say, choosing actions, writing recipes (default) | What you say or type, relevant profile context and recipe data | For AI features, unless Gemini is selected |
 | Google Gemini API | Reading recipe photos/PDFs/recordings and transcribing videos when the key is set; the whole conversation with `LLM_PROVIDER=gemini` | The recipe file or transcript; with `LLM_PROVIDER=gemini` also the conversation, cooking state and your saved preferences | Optional |
 | Deepgram (`wss://api.deepgram.com`) | Live speech-to-text (Nova-3) and text-to-speech (Aura-2); transcribing recipe videos | Your microphone audio while listening; the assistant's replies as text | Recommended; offline fallback exists |
 | Recipe websites, YouTube, Instagram, TikTok, ... | Only when you run `recipes add <link>` | A normal page/caption request | Only for importing |
@@ -183,7 +152,7 @@ local SQLite file (`~/.cooking-agent/recipes.db`).
 
 | Package | What it does here |
 |---|---|
-| `ollama` | Talks to the local Ollama server: streaming replies, tool calls, structured recipe output |
+| `httpx` | Calls Cloudflare Workers AI for streaming replies, tool calls, and structured recipes |
 | `google-genai` | Google's official SDK for Gemini (optional provider and recipe import) |
 | `websockets` | Talks to Deepgram's streaming speech APIs directly |
 | `pydantic` | Defines and validates the recipe format and every tool's arguments, so a malformed AI reply is caught |
@@ -191,7 +160,6 @@ local SQLite file (`~/.cooking-agent/recipes.db`).
 | `sounddevice` | Microphone input and speaker output (PortAudio, bundled on Windows/macOS) |
 | `python-dotenv` | Loads `.env` into settings |
 | `yt-dlp` | Reads captions/subtitles from video sites and downloads just the audio when the recipe is only spoken |
-| `vosk` *(offline extra)* | Offline speech-to-text |
 | `pyttsx3` *(offline extra)* | Offline text-to-speech using your OS's voice |
 | `pytest`, `pytest-asyncio` *(dev)* | Test suite |
 
@@ -479,13 +447,13 @@ that returned an error doesn't count. It exits with an error below 90%
 (`--runs`), with instant commands on as in real use, on a throwaway recipe
 book and profile. `--out FILE` keeps every reply.
 
-### Choosing the local model
+### Historical local-model benchmark
 
 Measured 2026-11-16 on an RTX 4060 Laptop GPU (8 GB), Ollama 0.40.16, one
 model loaded at a time, all on the GPU, `bench --text-stt --no-instant
 --runs 3`, `diet-eval` and `understanding-eval --runs 3`.
 
-`qwen3:8b` (the default) after the Phase 2 review fixes: **tool routing 100%**
+`qwen3:8b` after the Phase 2 review fixes: **tool routing 100%**
 (30/30), **understanding test 95%** (80/84 over the 28 cases), **diet test
 10/10** (2 rewrites), LLM first token p50 / p90 1.1 s / 2.0 s.
 
@@ -500,9 +468,8 @@ Phase 1 (first prompt, same benchmark): `qwen3:8b` 90% routing, 10/10 diets;
 `llama3.1:8b` 90%, 1.5 s first token, 10/10; `mistral:7b` 10% (almost never
 calls tools).
 
-`qwen3:8b` stays the default: Gemma 4 is a bit faster to start talking but
-misses a third of the tool calls, which is what moves the recipe and timers.
-Everyday commands don't depend on the model at all (instant commands).
+These results are from the former local setup. Everyday commands such as
+moving to the next step and setting timers run directly in the app.
 
 ## Barge-in and echo
 
@@ -550,7 +517,7 @@ For frontend work run the API with `cooking-web serve` and, in `web/`,
 | Mode | Language model | Speech in | Speech out | Needs |
 |---|---|---|---|---|
 | `scripted` (default) | fixed rules on the server | each burst of sound is heard as the next phrase queued with `POST /api/dev/voice-script` | a quiet tone | nothing: no keys, no network |
-| `live` | `LLM_PROVIDER` (Ollama `qwen3:8b` locally, or Gemini) | Deepgram if `DEEPGRAM_API_KEY` is set, else Vosk (`VOSK_MODEL_PATH`) | Deepgram, else pyttsx3 | the same `.env` as the CLI |
+| `live` | `LLM_PROVIDER` (Cloudflare Workers AI or Gemini) | Deepgram with `DEEPGRAM_API_KEY` | Deepgram, else pyttsx3 | the same `.env` as the CLI |
 
 Credentials stay in `.env` on the server; the browser only talks to this app.
 The onboarding screen and Profile say which provider receives what (for
@@ -618,6 +585,7 @@ mic needs HTTPS (a reverse proxy with a certificate; then set `COOKIE_SECURE=1`)
 |---|---|---|
 | `WEB_MODE` | `scripted` | `scripted` or `live` |
 | `WEB_DB` | `~/.cooking-agent/web.db` | the web app's SQLite database (separate from the CLI's recipe book) |
+| `WEB_DATABASE_URL` | unset | server-only Postgres connection string for the web app, including Supabase |
 | `WEB_HOST`, `WEB_PORT` | `127.0.0.1`, `8000` | where `cooking-web serve` listens |
 | `WEB_STATIC_DIR` | `web/dist` if built | the built frontend to serve |
 | `WEB_ALLOWED_ORIGINS` | none | extra origins (comma-separated) allowed to call the API and open the WebSocket |
@@ -626,7 +594,23 @@ mic needs HTTPS (a reverse proxy with a certificate; then set `COOKIE_SECURE=1`)
 | `CLI_IMPORT_OWNER` | the first account | the one account allowed to import this computer's CLI data |
 | `KITCHEN_IDLE_S` | `600` | unload an account's live kitchen this long after its last device disconnects |
 | `COMMUNITY_MODERATOR_USER_ID` | unset | numeric ID of the existing account allowed to review community reports |
-| `LLM_PROVIDER`, `OLLAMA_MODEL`, `GEMINI_API_KEY`, `DEEPGRAM_API_KEY`, `VOSK_MODEL_PATH`, `STT_PROVIDER`, `TTS_PROVIDER` | as for the CLI | live-mode providers, read through `cooking_agent.config` |
+| `LLM_PROVIDER`, `GEMINI_API_KEY`, `DEEPGRAM_API_KEY`, `TTS_PROVIDER` | as for the CLI | live-mode providers, read through `cooking_agent.config` |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_MODEL` | model defaults to `@cf/google/gemma-4-26b-a4b-it` | Workers AI settings for `LLM_PROVIDER=cloudflare` |
+
+#### Cloudflare Workers AI
+
+In the Cloudflare dashboard, open **Workers AI → Use REST API** and create an
+API token scoped to the account's Workers AI access. Add the account ID and
+token to the backend `.env` as `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+Set `LLM_PROVIDER=cloudflare` and restart Chef to use Gemma 4 26B A4B. Optional
+`CLOUDFLARE_MODEL` selects a different Workers AI Chat Completions model.
+Worker deployment is unnecessary because FastAPI calls the REST endpoint.
+While credentials are missing, the web app can still open saved recipes and
+handle built-in commands such as starting timers.
+
+Deepgram still handles transcription and speech when configured. Keep the
+Cloudflare token on the server. With the Cloudflare provider, text requests,
+relevant profile context, and retrieved recipe excerpts are sent to Workers AI.
 
 ### Database and migrations
 
@@ -636,6 +620,32 @@ start, or with `cooking-web migrate`. `0002_setup.sql` stores the guided setup
 draft per account. `0003_community.sql` adds public recipe versions, the community
 search index, and feedback. Add schema changes as new numbered files. Account-owned
 records and recipe search are scoped to the signed-in account.
+
+#### Supabase cutover
+
+1. In a dedicated Supabase project, leave the Data API disabled for this app
+   and copy the **Session pooler** connection string from **Connect**. Set it
+   as `WEB_DATABASE_URL` in the backend environment. The browser still uses
+   FastAPI and the app's own login. The database credential stays on the server.
+   Download the Supabase CA certificate from **Database Settings → SSL Configuration**
+   and set `PGSSLROOTCERT` to its file path for verification.
+2. Stop any Chef process using the old SQLite file before the final copy so
+   it cannot accept more writes after the snapshot. Keep a separate backup of
+   the original database. Run `cooking-web copy-sqlite-to-postgres` from the
+   backend environment. It reads `WEB_DB` by default, or accepts `--source PATH`.
+3. Check the verified row counts printed by the command and start Chef with
+   `WEB_DATABASE_URL` set. Verify sign-in, saved recipe search and a published
+   post before opening the site to users.
+
+The copy requires an empty `chef` schema, creates the schema if needed, and
+checks every copied row before it commits. It preserves IDs, sessions, and
+community photos. Photos stay in Postgres with this migration. Postgres keeps
+its own account-scoped full-text indexes in `src/cooking_web/migrations_pg/`.
+Keep this app on one backend process so its live kitchens and timers remain shared.
+
+To check the old local database, start Chef with `WEB_DATABASE_URL` unset.
+The SQLite file is independent of new writes made in Postgres after cutover.
+Schedule off-site Postgres exports for the new database.
 
 Recipes keep every version (`recipe_versions`). A cook stores which version (or
 which generated snapshot) it started from and keeps its own working copy, so
@@ -717,7 +727,7 @@ src/cooking_agent/
   metrics.py      per-turn latency records
   bench.py        latency benchmark
   config.py       env-driven provider selection
-  providers/      gemini, deepgram, local (vosk, pyttsx3), fake
+  providers/      cloudflare, gemini, deepgram, local (pyttsx3), fake
 src/cooking_web/  the web app (FastAPI): auth, profiles, recipes, imports, drafts, cooks, timers,
                   pantry, shopping, rag (FTS5 search + grounded answers), ws, kitchen/ (per-account runtime)
 web/              the React + TypeScript frontend

@@ -2,7 +2,7 @@
 provider settings (``cooking_agent.config.Settings``), which are reused as-is.
 
 WEB_MODE=scripted   development: scripted LLM/STT/TTS, no credentials needed
-WEB_MODE=live       the providers configured for the CLI (Ollama/Gemini, Deepgram, Vosk, pyttsx3)
+WEB_MODE=live       the providers configured for the CLI (Cloudflare/Gemini, Deepgram, pyttsx3)
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ DEFAULT_WEB_DB = "~/.cooking-agent/web.db"
 class WebSettings:
     mode: str = "scripted"  # scripted | live
     db_path: str = DEFAULT_WEB_DB
+    database_url: Optional[str] = field(default=None, repr=False)
     cookie_name: str = "ca_session"
     cookie_secure: bool = False  # set COOKIE_SECURE=1 behind HTTPS
     session_days: int = 30
@@ -39,6 +40,7 @@ class WebSettings:
         return cls(
             mode=(e("WEB_MODE") or "scripted").lower(),
             db_path=e("WEB_DB") or DEFAULT_WEB_DB,
+            database_url=e("WEB_DATABASE_URL") or None,
             cookie_secure=(e("COOKIE_SECURE") or "").lower() in {"1", "true", "yes"},
             allowed_origins=[o.strip() for o in (e("WEB_ALLOWED_ORIGINS") or "").split(",") if o.strip()],
             static_dir=e("WEB_STATIC_DIR") or (str(repo_dist) if repo_dist.is_dir() else None),

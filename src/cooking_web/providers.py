@@ -1,8 +1,8 @@
 """Providers for the web app.
 
 * ``live``: exactly the CLI's providers, chosen by the same environment
-  variables (``cooking_agent.config``): Ollama or Gemini for the LLM,
-  Deepgram or Vosk for speech-to-text, Deepgram or pyttsx3 for speech. Keys
+  variables (``cooking_agent.config``): Cloudflare Workers AI or Gemini for the LLM,
+  Deepgram for speech-to-text, Deepgram or pyttsx3 for speech output. Keys
   stay in the server's environment; the browser only ever talks to this server.
 * ``scripted``: deterministic stand-ins so every flow can be exercised with no
   credentials, network or GPU: a rule-based LLM that understands a fixed set of
@@ -60,6 +60,21 @@ class ProviderSet:
     def config(self) -> dict:
         return {"mode": self.mode, **{k: v.as_dict() for k, v in self.info.items()},
                 "import_media": bool(self.transcriber) or (self.mode == "live" and bool(os.environ.get("GEMINI_API_KEY")))}
+
+
+class _UnavailableLLM:
+    """Keep saved-recipe cooking available while an AI provider is being configured."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    async def stream(self, system: str, history: list[Message], tools: list[ToolSpec]) -> AsyncIterator[LLMEvent]:
+        text = "The AI model isn't configured yet. You can still cook from your recipe book and set timers."
+        yield TextDelta(text)
+        yield TurnComplete(Message("assistant", text))
+
+    async def generate_structured(self, prompt: str, schema: Type[M], media=None) -> M:
+        raise RuntimeError("The AI model isn't configured yet.")
 
 
 # ======================================================================= scripted
@@ -369,32 +384,27 @@ def build_providers(settings: WebSettings) -> ProviderSet:
     from cooking_agent.media_import import make_transcriber
 
     s = settings.agent
-    llm = make_llm(s)
+    cloudflare_ready = bool(os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
+                            and os.environ.get("CLOUDFLARE_API_TOKEN", "").strip())
+    llm_available = s.llm != "cloudflare" or cloudflare_ready
+    llm = make_llm(s) if llm_available else _UnavailableLLM(s.llm)
     import_llm = make_import_llm(s)
     deepgram = bool(os.environ.get("DEEPGRAM_API_KEY"))
-    stt_name = s.stt if s.stt != "auto" else ("deepgram" if deepgram else "vosk")
     tts_name = s.tts if s.tts != "auto" else ("deepgram" if deepgram else "pyttsx3")
-    vosk_ok = bool(os.environ.get("VOSK_MODEL_PATH")) and os.path.isdir(os.environ.get("VOSK_MODEL_PATH", ""))
-    llm_info = (ProviderInfo("ollama", True, "local", "what you say or type, the recipe, and your profile — on this computer")
-                if s.llm == "ollama" else
-                ProviderInfo("gemini", bool(os.environ.get("GEMINI_API_KEY")), "cloud",
-                             "what you say or type, the recipe and the relevant parts of your profile, to Google"))
-    stt_info = (ProviderInfo("deepgram", deepgram, "cloud", "your microphone audio while the mic is on, to Deepgram")
-                if stt_name == "deepgram" else
-                ProviderInfo("vosk", vosk_ok, "local", "your microphone audio, recognised on this computer"))
+    vendor = "Cloudflare" if s.llm == "cloudflare" else "Google"
+    details = f"what you say or type, the recipe and the relevant parts of your profile, to {vendor}" if llm_available else ""
+    llm_info = ProviderInfo(s.llm, llm_available, "cloud", details)
+    stt_info = ProviderInfo("deepgram", deepgram, "cloud", "your microphone audio while the mic is on, to Deepgram")
     tts_info = (ProviderInfo("deepgram", deepgram, "cloud", "the assistant's replies as text, to Deepgram")
                 if tts_name == "deepgram" else
                 ProviderInfo("pyttsx3", True, "local", "nothing: this computer's own voice reads the replies"))
-    return ProviderSet(mode="live", llm=llm, new_stt=lambda: make_stt(s), new_tts=lambda: make_tts(s),
+    return ProviderSet(mode="live", llm=llm, new_stt=lambda: make_stt(s) if deepgram else None, new_tts=lambda: make_tts(s),
                        import_llm=import_llm, transcriber=make_transcriber(import_llm),
                        info={"llm": llm_info, "stt": stt_info, "tts": tts_info})
 
 
 def new_stt(ps: ProviderSet, user_id: int):
-    """A speech recognizer for one microphone session. In live mode one
-    instance is shared: each ``stream()`` call is its own recognition (Vosk
-    makes a recognizer per stream over the model loaded once; Deepgram opens a
-    connection per stream), and loading the Vosk model takes seconds."""
+    """Reuse the Deepgram provider, which opens a connection for each live microphone stream."""
     if ps.mode == "scripted":
         return ScriptedVoiceSTT(ps.voice_scripts.setdefault(user_id, collections.deque()))
     if ps.stt_cache is None:

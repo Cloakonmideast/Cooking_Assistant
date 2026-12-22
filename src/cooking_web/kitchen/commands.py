@@ -56,6 +56,10 @@ _PAUSE_RESUME = _p(rf"(?P<action>pause|resume) {_TIMER_TARGET}(?: please)?")
 _EXTEND_TIMER = _p(rf"extend {_TIMER_TARGET} by (?P<duration>.+?)(?: please)?")
 _ADD_TIMER_TIME = _p(rf"add (?P<duration>.+?) to {_TIMER_TARGET}(?: please)?")
 _COMMUNITY_SEARCH = _p(r"(?:search|ask) (?:the )?community(?: recipes)? (?:for|about) (?P<query>.+)")
+_LIST_PANTRY = _p(r"(?:(?:go through|look through|check|read(?: out)?|list|tell me about) (?:my |the )?"
+                  r"(?:saved |usual )?pantry(?: staples| ingredients)?(?: for me| out loud| aloud)?|"
+                  r"(?:(?:tell me |show me )?what(?:'s|s| is) in|what do i (?:usually )?have in) "
+                  r"(?:my |the )?(?:saved |usual )?pantry)")
 
 
 def _adjust_timer(text: str) -> Optional[CommandMatch]:
@@ -75,6 +79,8 @@ def match_web_command(raw: str, s: WebCookingSession, awaiting: Optional[Awaitin
         return None
     if timer := _adjust_timer(t):
         return timer
+    if _LIST_PANTRY.fullmatch(t):
+        return _call("list_pantry")
     if builder and s.draft is not None:
         return match_dictation(raw, s.draft, awaiting)
     if search := _COMMUNITY_SEARCH.fullmatch(t):

@@ -5,6 +5,57 @@ says what was done, why, and how it was checked.
 
 ---
 
+## 2026-12-22 — Untracked planning and AI-tool files
+
+* Added the Claude and Codex prompts, the implementation and community plans, `PRODUCT.md`, `DESIGN.md`, `.impeccable/` and `.superpowers/` to `.gitignore`, and removed the tracked ones from git with `git rm --cached`. They aren't needed to run or deploy the app. The local copies remain, and older commits still contain them.
+* Checked that the files are still on disk and that git tracks no ignored files.
+
+## 2026-12-22 — Dark mode
+
+* Made dark mode the default across the web app. Updated shared colors, native form controls, and the mobile browser theme. Preserved amber for active cooking and timer progress, green for completion, and red for expired timers and destructive controls.
+* Checked text, controls, and focus-ring contrast. Reviewed desktop and phone screenshots of a live cooking session and verified the dark theme on sign-in, recipes, pantry, shopping, community, profile, Ask, and the timer dialog.
+* Playwright reported 33 passes and 6 viewport-specific skips. Rebuilt the frontend and verified the running local app serves the final stylesheet.
+
+## 2026-12-21 — Live Cloudflare model evaluation
+
+* Verified the running app reports Cloudflare Workers AI available with Deepgram STT and TTS. Tested Gemma 4 26B A4B with synthetic profiles and recipes in an isolated in-memory database and typed requests through Chef's HTTP and WebSocket routes.
+* Six recipe generations produced usable results in 3.5–44.0 seconds. The private and community Ask routes cited the correct 17-minute saffron step in about 1.1–1.2 seconds. Without private recipe access, Chef returned no citation and made no model request. A model-directed edit halved the cumin in the cooking copy, saved the variant, and preserved the original.
+* Chef returned useful English and Hinglish text, and Hindi quality was inconsistent. It accounted for the saved peanut allergy in a direct question, but suggested ghee or milk in some free-form answers for the vegan test profile. The model evaluation did not include microphone input or audio playback.
+* Cloudflare reported 278.46 Neurons across all 14 requests in the main measured run, with 21,004 input and 3,305 output tokens. The run used response-level usage figures. Two complete Python suite runs each had 852 passes, one skip, and a two-device cooking sync timeout. The sync test passed alongside the Cloudflare and RAG tests in a focused run of 58 tests.
+
+## 2026-12-21 — Hindi and Hinglish microphone commands
+
+* Enabled Deepgram Nova-3 multilingual transcription with English and Hindi hints. Added aliases for common cooking, timer, pantry, and navigation commands while preserving the original transcript for other requests.
+* Verified bilingual voice navigation in Playwright and checked timer follow-ups over the authenticated socket. Tested the live Deepgram API with synthetic speech. Five of ten single-utterance commands matched, compared with four of five when the wake phrase was spoken separately. Optional wake-term boosting did not improve the comparison's match count and remains disabled.
+* Usage and balance endpoints returned 403 with the configured key. Measured streamed audio to estimate test costs and restarted the local app in live mode.
+
+## 2026-12-21 — Deepgram speech recognition only
+
+* Removed the Vosk provider and dependency. Live microphone input now uses Deepgram. The microphone is unavailable when the Deepgram key is absent, and typed input still works.
+
+## 2026-12-21 — Removed Ollama
+
+* Uninstalled the Windows application and Chef's Ollama package, moved Ollama's local models and app data to the Recycle Bin, and removed the provider and setup instructions from Chef.
+* Made Cloudflare Workers AI the default. With credentials pending, the live app still opens saved recipes and handles built-in cooking commands. Rebuilt the website and verified the running app reports Cloudflare with Deepgram speech.
+
+## 2026-12-21 — Cloudflare Workers AI provider
+
+* Added a selectable Cloudflare Workers AI provider for chat, tool calls and structured recipe generation. Gemma 4 26B A4B is the Cloudflare default. Deepgram remains the speech provider.
+* Verified protocol behavior and a full recipe-generation flow using mocked Cloudflare responses. Live inference and the provider switch wait for the account ID and API token.
+
+## 2026-12-21 — Supabase Postgres migration
+
+* Added a server-only Postgres configuration, a dedicated Chef schema, and Postgres full-text search for private recipes and community posts.
+* Added an empty-target migration command that copies and verifies every row, preserves IDs and uploaded photos, and leaves the source SQLite database intact.
+* Verified the migration against local Postgres, ran the Python suite, and checked community and recipe retrieval behavior on Postgres. The hosted cutover requires the project's connection string.
+* Completed the hosted cutover using verified TLS with the Supabase root certificate. Supabase's default float formatting rounded timestamps during verification, so the copy now verifies binary values and app connections request full float precision. Copied and verified four rows across 23 tables, kept a separate SQLite backup, and checked authenticated HTTP routes against Supabase in live mode.
+
+## 2026-12-21 — Chef pantry and spoken follow-ups
+
+* Connected Chef to the signed-in cook's saved pantry staples and added direct voice and typed commands to read them.
+* After Chef finishes asking a question, the device that received it accepts one reply for 20 seconds with the microphone on. Each new question opens another reply window.
+* Rebuilt the frontend, verified the web backend suite, and restarted the local server in live mode.
+
 ## 2026-12-20 — Hey Chef voice controls across the web app
 
 * Added a per-device wake phrase for web microphone input. Chef waits for **Hey Chef** and accepts a command on the same utterance or after a short pause. Added voice navigation, labeled page controls, field entry, shopping actions and recipe requests across signed-in pages.

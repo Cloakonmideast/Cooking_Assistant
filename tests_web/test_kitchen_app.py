@@ -511,6 +511,41 @@ def test_voice_goes_through_the_authenticated_socket(db):
             ws.send({"type": "voice_stop"})
 
 
+def test_chef_reads_the_current_accounts_saved_pantry(db):
+    with app_client(db) as other, app_client(db) as c:
+        signup(other, "other@example.com")
+        other.put("/api/profile", json={"pantry": ["quinoa"]}).raise_for_status()
+        signup(c, "me@example.com")
+        c.put("/api/profile", json={"pantry": ["rice", "chickpeas"]}).raise_for_status()
+        with socket(c, screen="home") as ws:
+            ws.say("Can you go through my pantry?")
+            reply = ws.until(lambda m: m["type"] == "segment")["segment"]["text"]
+            assert reply == "Your saved pantry has rice, chickpeas."
+
+
+def test_chef_accepts_a_timer_answer_without_another_wake_phrase(db):
+    with app_client(db) as c:
+        signup(c, "a@example.com")
+        c.post("/api/profile/onboarding", json={"voice_consent": True}).raise_for_status()
+        cook = c.post("/api/cooks", json={"recipe_id": add_recipe(c)}).json()
+        c.post("/api/dev/voice-script", json={"phrases": ["Hey Chef, start cooking", "yes"]}).raise_for_status()
+        with socket(c, cook_id=cook["id"]) as ws:
+            ws.send({"type": "voice_start", "sample_rate": 16000, "chef": True})
+            ws.until(lambda m: m["type"] == "voice_state" and m["listening"])
+            for expected in ("start cooking", "yes"):
+                for frame in _pcm(400, True) + _pcm(800, False):
+                    ws.ws.send_bytes(frame)
+                command = ws.until(lambda m: m["type"] == "chef_command")
+                assert command["text"] == expected
+                ws.say(command["text"])
+                if expected == "start cooking":
+                    question = ws.until(lambda m: m["type"] == "segment" and "start a timer" in m["segment"]["text"])
+                    assert question["segment"]["text"].endswith("?")
+                    assert ws.until(lambda m: m["type"] == "chef_ready")["follow_up"]
+            ws.until(lambda m: m["type"] == "timers" and m["timers"])
+        assert len(c.get("/api/timers").json()["timers"]) == 1
+
+
 def test_web_voice_needs_consent_and_stops_when_consent_is_revoked(db):
     with app_client(db) as c:
         signup(c, "a@example.com")

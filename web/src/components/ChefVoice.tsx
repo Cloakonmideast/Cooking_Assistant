@@ -29,10 +29,14 @@ function SignedInChef({ onboarded }: { onboarded: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [notice, setNotice] = useState("");
+  const [readyNotice, setReadyNotice] = useState("");
   const [choices, setChoices] = useState<VoiceControl[]>([]);
   const choiceRef = useRef<VoiceControl[]>([]);
   const deadline = useRef<number | undefined>(undefined);
-  const handler = useRef<(text: string) => void>(() => {});
+  const readyDeadline = useRef<number | undefined>(undefined);
+  const handler = useRef<(text: string, command?: string) => void>(() => {});
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
   const inlineMic = location.pathname === "/" || /^\/(cook|drafts)\/[^/]+$/.test(location.pathname) || !onboarded;
 
   function speak(text: string) {
@@ -62,9 +66,9 @@ function SignedInChef({ onboarded }: { onboarded: boolean }) {
     else control.element.click();
   }
 
-  async function handle(raw: string) {
-    const text = spokenKey(raw).replace(/^(?:(?:please|can you|could you|would you) )+/, "").replace(/ please$/, "");
-    if (!text) return;
+  async function handle(raw: string, command?: string) {
+    const text = spokenKey(command ?? raw).replace(/^(?:(?:please|can you|could you|would you) )+/, "").replace(/ please$/, "");
+    if (!text) { getKitchen().actions.say(raw); return; }
     if (text === "turn microphone off" || text === "stop listening") { voice.stopListening(); return; }
     if (text === "stop speaking") { window.speechSynthesis?.cancel(); voice.interrupt(); return; }
     if (text === "mute assistant" || text === "mute chef") { voice.setMuted(true); return; }
@@ -138,7 +142,7 @@ function SignedInChef({ onboarded }: { onboarded: boolean }) {
       if (!fieldWords) { speak("Say focus followed by a field name first."); return; }
     }
     const control = /^(?:click|tap|press|select|focus|check|uncheck) (?:the )?(.+)$/.exec(text);
-    if (control) {
+    if (control && !/^check (?:my |the )?(?:saved |usual )?pantry(?: staples| ingredients)?$/.test(text)) {
       const matches = chooseControls(pageControls(), control[1]);
       if (matches.length === 1) {
         const element = matches[0].element;
@@ -155,32 +159,46 @@ function SignedInChef({ onboarded }: { onboarded: boolean }) {
     getKitchen().actions.say(raw);
   }
 
-  handler.current = (text) => {
+  handler.current = (text, command) => {
+    window.clearTimeout(readyDeadline.current);
+    setReadyNotice("");
     window.speechSynthesis?.cancel();
     if (getKitchen().getState().playing) voice.interrupt();
     setNotice("");
-    void handle(text).catch(() => speak("Chef couldn't complete that action. Please try again."));
+    void handle(text, command).catch(() => speak("Chef couldn't complete that action. Please try again."));
   };
 
   useEffect(() => {
     const socket = getKitchen().socket;
-    const command = socket.onMessage("chef_command", ({ text }) => handler.current(text));
-    const ready = socket.onMessage("chef_ready", () => {
-      window.clearTimeout(deadline.current);
-      setNotice("Chef is ready. Say a command.");
-      deadline.current = window.setTimeout(() => setNotice(""), 10_000);
+    const command = socket.onMessage("chef_command", ({ text, command }) => handler.current(text, command));
+    const ready = socket.onMessage("chef_ready", ({ follow_up, seconds }) => {
+      window.clearTimeout(readyDeadline.current);
+      setReadyNotice(follow_up ? "Chef is listening for your answer." : "Chef is ready. Say a command.");
+      readyDeadline.current = window.setTimeout(() => setReadyNotice(""), seconds * 1000);
     });
-    const opened = socket.onMessage("open_cook", ({ cook_id }) => navigate(`/cook/${cook_id}`));
-    return () => { command(); ready(); opened(); window.clearTimeout(deadline.current); window.speechSynthesis?.cancel(); };
-  }, [navigate]);
+    const opened = socket.onMessage("open_cook", ({ cook_id }) => navigateRef.current(`/cook/${cook_id}`));
+    return () => {
+      command(); ready(); opened();
+      window.clearTimeout(deadline.current);
+      window.clearTimeout(readyDeadline.current);
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
 
   useEffect(() => { choiceRef.current = []; setChoices([]); setNotice(""); }, [location.pathname]);
+  useEffect(() => {
+    if (voice.mic === "off") {
+      window.clearTimeout(readyDeadline.current);
+      setReadyNotice("");
+    }
+  }, [voice.mic]);
 
-  if (inlineMic && !notice) return null;
+  if (inlineMic && !notice && !(voice.listening && readyNotice)) return null;
   return <aside className={`${styles.dock} ${inlineMic ? styles.compact : ""}`} aria-label="Chef voice controls">
     {notice && <div className={styles.status} role="status">
       {choices.length ? <ol>{choices.map((choice, i) => <li key={i}>{choice.label}</li>)}</ol> : notice}
     </div>}
+    {voice.listening && readyNotice && <div className={styles.status} role="status">{readyNotice}</div>}
     {!inlineMic && <>
       {voice.error && <p className={styles.status} role="alert">{voice.error}</p>}
       <Button aria-pressed={voice.listening} disabled={voice.mic === "starting"}

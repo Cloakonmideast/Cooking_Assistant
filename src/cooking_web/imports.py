@@ -360,7 +360,8 @@ def run_cli_import(st: AppState, user_id: int, recipe_ids: list[int], include_pr
             continue
         rid, created = create_recipe(st.db, user_id, item["recipe"], "cli_import",
                                      {"type": "cli", "cli_id": cli_id}, save_key=f"cli:{cli_id}")
-        st.db.run("INSERT OR IGNORE INTO cli_imports (owner_id, cli_recipe_id, recipe_id) VALUES (?, ?, ?)",
+        st.db.run("INSERT INTO cli_imports (owner_id, cli_recipe_id, recipe_id) VALUES (?, ?, ?) "
+                  "ON CONFLICT (owner_id, cli_recipe_id) DO NOTHING",
                   (user_id, cli_id, rid))
         imported += created
         skipped += not created

@@ -20,7 +20,7 @@ export interface User {
 
 // ------------------------------------------------------------------ config
 export interface ProviderInfo {
-  name: string; // "ollama", "gemini", "deepgram", "vosk", "pyttsx3", "scripted"
+  name: string; // "gemini", "cloudflare", "deepgram", "pyttsx3", "scripted"
   available: boolean;
   runs: "local" | "cloud" | "scripted";
   sends: string; // plain-language: what this provider receives, e.g. "your microphone audio while listening"
@@ -341,8 +341,8 @@ export type ServerMessage =
   | { type: "timer_fired"; server_now: number; timer: Timer } // live expiry: chime + show, once per timer id per device
   | { type: "transcript"; role: "user" | "assistant"; text: string; turn: number }
   | { type: "partial"; text: string } // live speech-to-text while the cook talks
-  | { type: "chef_ready" }
-  | { type: "chef_command"; text: string }
+  | { type: "chef_ready"; follow_up: boolean; seconds: number }
+  | { type: "chef_command"; text: string; command?: string }
   | { type: "segment"; segment: Segment } // text about to be spoken (sent to every device)
   | { type: "playback_stop"; turn: number } // stop playing anything from this turn or older
   | { type: "turn_state"; state: "listening" | "thinking" | "speaking" }

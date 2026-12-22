@@ -20,7 +20,6 @@ import contextlib
 import dataclasses
 import json
 import logging
-import re
 import time
 from contextvars import ContextVar
 from typing import Any, Callable, Optional
@@ -35,6 +34,7 @@ from ..providers import UNHEARD, ProviderSet, new_stt
 from ..recipes import (UserRecipeStore, create_recipe, get_recipe, get_snapshot, get_version, require_recipe, save_snapshot)
 from ..safety import warnings as diet_warnings
 from .agent import SPOKEN_ACTIONS, WebAgent
+from .hindi import CHEF_WAKE, canonical_command
 from .session import WebCookingSession, WebDraft
 from .setup import ProfileSetup
 from .timers import PersistentTimers
@@ -48,8 +48,8 @@ TIMER_ACTIONS = {"timer_start", "timer_pause", "timer_resume", "timer_cancel", "
 # device moved on first) is refused instead of skipping a step.
 NAV_ACTIONS = {"next_step", "previous_step", "start_cooking", "next_prep", "start_prep"}
 ACTION_LOG_DAYS = 2
-CHEF_WAKE = re.compile(r"^\s*hey[\s,]+chef\b[\s,.:;!?-]*", re.I)
-CHEF_REPLY_WINDOW = 10.0
+CHEF_WAKE_WINDOW_S = 10
+CHEF_FOLLOW_UP_WINDOW_S = 20
 
 
 class KitchenError(Exception):
@@ -77,6 +77,14 @@ class Conn:
         self.stt_task: Optional[asyncio.Task] = None
         self.frames: Optional[asyncio.Queue] = None
         self.chef_mode = False
+        self.chef_armed_until = 0.0
+
+    def chef_ready(self, *, follow_up: bool = False) -> None:
+        if not self.open or not self.chef_mode or self.stt_task is None or self.stt_task.done():
+            return
+        seconds = CHEF_FOLLOW_UP_WINDOW_S if follow_up else CHEF_WAKE_WINDOW_S
+        self.chef_armed_until = time.monotonic() + seconds
+        self.send_json({"type": "chef_ready", "follow_up": follow_up, "seconds": seconds})
 
     def send_json(self, msg: dict) -> None:
         if self.open:
@@ -354,10 +362,11 @@ class Kitchen:
         state = self._state_json()
         with self.db.tx() as c:
             cur = c.execute("INSERT INTO cooks (owner_id, source_kind, recipe_id, version, snapshot_id, community_revision_id, "
-                            "title, state, rev, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', ?, ?)",
+                            "title, state, rev, status, created_at, updated_at) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'active', ?, ?) RETURNING id",
                             (self.user_id, source_kind, recipe_id, version, snapshot_id, community_revision_id,
                              self.session.recipe.title, state, now, now))
-            cook_id = int(cur.lastrowid)
+            cook_id = cur.fetchone()["id"]
             c.execute("INSERT INTO active_cook (owner_id, cook_id) VALUES (?, ?) "
                       "ON CONFLICT(owner_id) DO UPDATE SET cook_id = excluded.cook_id", (self.user_id, cook_id))
         self.cook_id, self.cook_rev, self._saved_state = cook_id, 1, state
@@ -568,9 +577,9 @@ class Kitchen:
     def new_draft(self, title: str = "", servings: Optional[int] = None) -> WebDraft:
         now = time.time()
         d = WebDraft(title=title.strip() or "New recipe", servings=servings)
-        cur = self.db.run("INSERT INTO drafts (owner_id, data, rev, status, created_at, updated_at) "
-                          "VALUES (?, ?, 1, 'open', ?, ?)", (self.user_id, jdumps(d.to_data()), now, now))
-        d.id, d.rev = int(cur.lastrowid), 1
+        row = self.db.one("INSERT INTO drafts (owner_id, data, rev, status, created_at, updated_at) "
+                          "VALUES (?, ?, 1, 'open', ?, ?) RETURNING id", (self.user_id, jdumps(d.to_data()), now, now))
+        d.id, d.rev = row["id"], 1
         self.session.draft = d
         self.broadcast({"type": "draft", "draft": self.draft_api()})
         return d
@@ -713,7 +722,8 @@ class Kitchen:
 
     def _log(self, action_id: str, result: dict) -> None:
         now = time.time()
-        self.db.run("INSERT OR IGNORE INTO action_log (owner_id, action_id, result, created_at) VALUES (?, ?, ?, ?)",
+        self.db.run("INSERT INTO action_log (owner_id, action_id, result, created_at) VALUES (?, ?, ?, ?) "
+                    "ON CONFLICT (owner_id, action_id) DO NOTHING",
                     (self.user_id, action_id, jdumps(result), now))
         self.db.run("DELETE FROM action_log WHERE owner_id = ? AND created_at < ?",
                     (self.user_id, now - ACTION_LOG_DAYS * 86400))
@@ -790,6 +800,7 @@ class Kitchen:
         if not text:
             return False
         if conn is not None:
+            conn.chef_armed_until = 0.0
             if conn.screen == "setup":
                 if self.profile_setup.get() is None:
                     conn.send_json({"type": "error", "message": "Start the profile guide before answering."})
@@ -865,6 +876,8 @@ class Kitchen:
         conn.frames = asyncio.Queue(maxsize=500)
         conn.stt_task = asyncio.get_running_loop().create_task(self._listen(conn, stt), name=f"stt-{self.user_id}")
         self.broadcast({"type": "voice_state", "listening": True, "provider": self.ps.info["stt"].name})
+        if conn.screen == "setup" and draft is not None and self.agent._output is None:
+            conn.chef_ready(follow_up=True)
 
     def feed(self, conn: Conn, frame: bytes) -> None:
         q = conn.frames
@@ -876,6 +889,7 @@ class Kitchen:
             pass  # recognition fell behind: drop rather than build up latency
 
     def _stop_voice(self, conn: Conn) -> None:
+        conn.chef_armed_until = 0.0
         if conn.frames is not None:
             with contextlib.suppress(asyncio.QueueFull):
                 conn.frames.put_nowait(None)
@@ -892,7 +906,6 @@ class Kitchen:
     async def _listen(self, conn: Conn, stt) -> None:
         q = conn.frames
         setup = conn.screen == "setup"
-        armed_until = 0.0
 
         def partial(text: str) -> None:
             send = conn.send_json if setup else self.broadcast
@@ -914,7 +927,7 @@ class Kitchen:
                         break
                     text = ev.text.strip() if ev.text else ""
                     wake = CHEF_WAKE.match(text)
-                    if ev.kind == "partial" and (wake or time.monotonic() < armed_until):
+                    if ev.kind == "partial" and (wake or time.monotonic() < conn.chef_armed_until):
                         conn.send_json({"type": "partial", "text": text})
                     if ev.kind != "final" or not text or text == UNHEARD:
                         continue
@@ -922,13 +935,16 @@ class Kitchen:
                     if wake:
                         text = text[wake.end():].strip()
                         if not text:
-                            armed_until = time.monotonic() + CHEF_REPLY_WINDOW
-                            conn.send_json({"type": "chef_ready"})
+                            conn.chef_ready()
                             continue
-                    elif time.monotonic() >= armed_until:
+                    elif time.monotonic() >= conn.chef_armed_until:
                         continue
-                    armed_until = 0.0
-                    conn.send_json({"type": "chef_command", "text": text})
+                    conn.chef_armed_until = 0.0
+                    command = canonical_command(text)
+                    msg = {"type": "chef_command", "text": text}
+                    if command != text:
+                        msg["command"] = command
+                    conn.send_json(msg)
                     continue
                 if setup != (conn.screen == "setup"):
                     break
@@ -949,6 +965,7 @@ class Kitchen:
         finally:
             if conn.stt_task is asyncio.current_task():
                 conn.stt_task, conn.frames = None, None
+                conn.chef_armed_until = 0.0
             with contextlib.suppress(Exception):
                 self.broadcast({"type": "voice_state", "listening": any(c.stt_task for c in self.conns),
                                 "provider": self.ps.info["stt"].name})

@@ -3,10 +3,9 @@ import { Banner, Chip, Toggle } from "./ui";
 import styles from "./VoicePrivacy.module.css";
 
 const NAMES: Record<string, string> = {
-  ollama: "Ollama",
   gemini: "Google Gemini",
+  cloudflare: "Cloudflare Workers AI",
   deepgram: "Deepgram",
-  vosk: "Vosk",
   pyttsx3: "System voice (pyttsx3)",
   scripted: "Scripted demo",
 };

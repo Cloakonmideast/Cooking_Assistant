@@ -93,7 +93,7 @@ test("Hey Chef gates speech and navigates from home through shopping to cooking"
     await account(page.request, true);
     const queued = await page.request.post("/api/dev/voice-script", {
       headers: writeHeaders, data: { phrases: [
-        "find me a recipe for jeera rice", "Hey Chef", "open pantry", "Hey Chef, open shopping list",
+        "find me a recipe for jeera rice", "हे शेफ़", "pantry खोलो", "Hey Chef, shopping list खोलो",
         "Hey Chef, add tomatoes to my shopping list", "Hey Chef, focus Add an item", "Hey Chef, type lemons",
         "Hey Chef, press Enter", "Hey Chef, find me a recipe for jeera rice", "Hey Chef, click Start cooking",
       ] },
@@ -138,7 +138,7 @@ test("guided setup accepts microphone answers and saves after confirmation", asy
     await page.getByRole("link", { name: "Set up by talking or with guided questions" }).click();
     await page.getByRole("switch", { name: "Use voice" }).click();
     const queued = await page.request.post("/api/dev/voice-script", {
-      headers: writeHeaders, data: { phrases: ["Hey Chef, Nisha", "Hey Chef, Sesame"] },
+      headers: writeHeaders, data: { phrases: ["Hey Chef, Nisha", "Sesame"] },
     });
     expect(queued.ok()).toBeTruthy();
     await page.getByRole("button", { name: "Set up by talking" }).click();

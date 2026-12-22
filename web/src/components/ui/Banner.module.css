@@ -67,5 +67,5 @@
   color: inherit;
 }
 .close:hover {
-  background: rgb(28 34 32 / 0.08);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
